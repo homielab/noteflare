@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Tooltip } from '@/components/ui/tooltip'
 import { continueList, indentLines, toggleChecklist, type Edit } from '@/lib/editing'
+import { planPaste } from '@/lib/paste'
 import { isEmptyNote, toggleTask, type Note, type NotePatch } from '@/lib/notes'
 import { contentChanged } from '@/lib/noteModel'
 import { noteDates } from '@/lib/crypto'
@@ -181,7 +182,6 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
       }
     }
   }
-  const imagesOf = (list: FileList | null | undefined) => Array.from(list ?? []).filter((f) => f.type.startsWith('image/'))
 
   const edited = new Date(noteDates(draft).updatedAt).toLocaleString(dateLocale(), {
     hour: '2-digit',
@@ -278,10 +278,16 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
               ref={bodyRef}
               onKeyDown={onBodyKey}
               onPaste={(e) => {
-                const images = imagesOf(e.clipboardData.files)
-                if (!canAttach || !images.length) return
+                const cd = e.clipboardData
+                const plan = planPaste({ files: Array.from(cd.files), types: Array.from(cd.types), text: cd.getData('text/plain'), canAttach })
+                if (plan.kind === 'native') return
                 e.preventDefault()
-                void addFiles(images)
+                if (plan.text) {
+                  const el = e.currentTarget
+                  const at = el.selectionStart
+                  applyTo(el, { from: at, to: el.selectionEnd, text: plan.text, selStart: at + plan.text.length, selEnd: at + plan.text.length })
+                }
+                void addFiles(plan.images)
               }}
               aria-keyshortcuts="Control+Enter Meta+Enter Control+Shift+L Meta+Shift+L"
               autoFocus={isNew}

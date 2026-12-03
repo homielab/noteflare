@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- Pasting text together with images now keeps the text and attaches the images; a paste from Word or Excel gives you the text instead of a picture of it.
+
 ## [0.11.0] - 2026-11-27
 
 ### Added
