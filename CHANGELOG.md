@@ -4,6 +4,8 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-07
+
 ### Fixed
 
 - Line breaks in a note now show in the note view and on cards, so pasted multi-line text (an SQL query, an address, a poem) keeps its lines, and copying it from the view gives them back. To keep indentation as well, put the text in a fenced code block (```).
@@ -194,7 +196,8 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/homielab/noteflare/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/homielab/noteflare/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/homielab/noteflare/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/homielab/noteflare/compare/v0.9.0...v0.10.0
