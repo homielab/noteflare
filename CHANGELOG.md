@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- Line breaks in a note now show in the note view and on cards, so pasted multi-line text (an SQL query, an address, a poem) keeps its lines, and copying it from the view gives them back. To keep indentation as well, put the text in a fenced code block (```).
+
 ## [0.12.0] - 2026-12-04
 
 ### Fixed

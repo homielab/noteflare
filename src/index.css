@@ -168,6 +168,12 @@
 .md > * + * {
   margin-top: 0.5em;
 }
+/* A single newline shows as a line break (like Keep), and copying keeps it. Markdown
+   has no option for this: the renderer keeps soft breaks as "\n" in the text. */
+.md p,
+.md li {
+  white-space: pre-line;
+}
 .md h1,
 .md h2,
 .md h3,
