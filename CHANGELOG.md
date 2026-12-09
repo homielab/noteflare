@@ -8,6 +8,7 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 - Japanese UI. NoteFlare now picks 日本語 automatically for Japanese browsers, and it can also be selected from the account menu. Shared-link pages and the demo banner are translated too.
 - Choose how long NoteFlare stays unlocked when you're not using it: 5 minutes to 4 hours, or until you close it.
+- Pick a background color for the app (warm, gray, blue, green, rose) in light and dark.
 
 ## [0.12.1] - 2026-12-07
 
