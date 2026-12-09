@@ -1,7 +1,9 @@
 /**
  * On-device cache in IndexedDB. It holds exactly what the server holds —
  * ciphertext and the wrapped vault keys — plus the queue of changes not yet
- * synced. Nothing here is readable without the passphrase.
+ * synced. Nothing here is readable without the passphrase, unless the user
+ * chose "Remember on this device": then the data key is kept here too, as a
+ * non-extractable CryptoKey (see rememberDevice.ts).
  *
  * If IndexedDB isn't available (some private modes), every call degrades to a
  * no-op and NoteFlare simply runs online-only.
@@ -19,6 +21,17 @@ export type OutboxEntry =
       base?: EncryptedNote
     }
   | { id: string; kind: 'delete'; seq: number }
+
+/** A data key kept on this device so it opens without the passphrase. */
+export interface DeviceKey {
+  /** Non-extractable AES-GCM key: usable here, its bytes can't be read back. */
+  key: CryptoKey
+  /** The vault's `recoveryDek` when stored; it changes only when a new vault (a new data key) is created. */
+  vault: string
+  /** A known text encrypted with `key`, to prove the stored key still works. */
+  check: string
+  checkIv: string
+}
 
 export interface Meta {
   email: string
@@ -38,6 +51,11 @@ export interface LocalStore {
   setMeta(patch: Partial<Meta>): Promise<void>
   getVault(): Promise<VaultRecord | null>
   setVault(v: VaultRecord): Promise<void>
+  /** The remembered data key of this account, if any. */
+  getDeviceKey(email: string): Promise<DeviceKey | null>
+  /** Returns false when it couldn't be stored (no IndexedDB). */
+  setDeviceKey(email: string, k: DeviceKey): Promise<boolean>
+  deleteDeviceKey(email: string): Promise<void>
   allNotes(): Promise<EncryptedNote[]>
   putNotes(rows: EncryptedNote[]): Promise<void>
   deleteNotes(ids: string[]): Promise<void>
@@ -95,6 +113,9 @@ export function createLocalStore(name = 'noteflare'): LocalStore {
       }),
     getVault: () => run(null, async (d) => ((await d.get('kv', 'vault')) as VaultRecord | undefined) ?? null),
     setVault: (v) => run(undefined, async (d) => void (await d.put('kv', v, 'vault'))),
+    getDeviceKey: (email) => run(null, async (d) => ((await d.get('kv', `deviceKey:${email}`)) as DeviceKey | undefined) ?? null),
+    setDeviceKey: (email, k) => run(false, async (d) => (await d.put('kv', k, `deviceKey:${email}`), true)),
+    deleteDeviceKey: (email) => run(undefined, (d) => d.delete('kv', `deviceKey:${email}`)),
     allNotes: () => run([], (d) => d.getAll('notes')),
     putNotes: (rows) =>
       run(undefined, async (d) => {

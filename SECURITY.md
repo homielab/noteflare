@@ -38,6 +38,7 @@ NoteFlare is pre-1.0. Only the latest release on `main` gets security fixes, so 
 ### What we don't protect against
 
 - **A compromised device or browser.** Malware, a malicious extension or someone with your unlocked laptop can read what you can read. A longer auto-lock time (account menu → Auto-lock) leaves notes readable on an unlocked device for longer; keep it short on shared computers.
+- **Someone who can open a remembered browser.** **Remember on this device** on the lock screen keeps the data key in that browser (IndexedDB) as a non-extractable `CryptoKey`: scripts can use it, not read its bytes; the passphrase and recovery code are never stored. That browser then opens your notes without the passphrase, for anyone who can use it while your Cloudflare Access session lasts, and it doesn't auto-lock. Use it only on your own device. **Lock** or **Forget this device** (account menu) deletes the key; signing out deletes everything. Changing your passphrase doesn't revoke remembered browsers, because the data key stays the same: lock or forget each one, or sign out of it.
 - **A malicious build of the front end.** If whoever controls your deployment ships modified JavaScript, it can capture your passphrase. You run your own deployment, so this is you, but review changes you pull.
 - **Weak passphrases.** Argon2id slows guessing; it doesn't make "password1" safe.
 - **Metadata analysis.** See the table below.

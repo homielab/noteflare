@@ -96,6 +96,8 @@ export const fr: Record<MessageKey, string> = {
   'unlock.unexpectedError': 'Une erreur est survenue. Réessayez.',
   'unlock.offlineHint': 'Vous êtes hors ligne. Déverrouillez pour lire et modifier la copie de cet appareil ; les changements se synchroniseront au retour du réseau.',
   'unlock.recoverOffline': 'Récupérer avec un code demande une connexion, car la nouvelle phrase secrète est enregistrée sur le serveur.',
+  'unlock.remember': "Se souvenir de cet appareil",
+  'unlock.rememberHint': "Toute personne qui peut ouvrir ce navigateur pourra lire vos notes. À utiliser uniquement sur votre propre appareil.",
 
   'nb.searchLabel': 'Rechercher dans vos notes',
   'nb.searchPlaceholder': 'Rechercher des notes',
@@ -154,6 +156,9 @@ export const fr: Record<MessageKey, string> = {
   'nb.autoLockHours': "{n} heures",
   'nb.autoLockNever': "Jamais",
   'nb.autoLockHint': "Plus la durée est longue, plus quiconque tient cet appareil déverrouillé peut lire vos notes. « Jamais » ne verrouille qu'à la fermeture de l'app.",
+  'nb.autoLockOff': "Désactivé",
+  'nb.forgetDevice': "Oublier cet appareil",
+  'nb.rememberedHint': "Cet appareil est mémorisé : il s'ouvre sans votre phrase secrète.",
   'nb.import': 'Importer',
   'nb.importFolder': 'Importer un dossier Markdown…',
   'nb.importFiles': 'Importer des fichiers Markdown…',

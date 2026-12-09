@@ -94,6 +94,8 @@ export const pt: Record<MessageKey, string> = {
   'unlock.unexpectedError': 'Algo deu errado. Tente de novo.',
   'unlock.offlineHint': "Você está offline. Desbloqueie para ler e editar a cópia neste dispositivo; as mudanças sincronizam quando você estiver online de novo.",
   'unlock.recoverOffline': 'Recuperar com um código precisa de conexão, porque a nova passphrase é salva no servidor.',
+  'unlock.remember': "Lembrar neste dispositivo",
+  'unlock.rememberHint': "Qualquer pessoa que consiga abrir este navegador poderá ler suas notas. Use apenas no seu próprio dispositivo.",
 
   'nb.searchLabel': 'Buscar suas notas',
   'nb.searchPlaceholder': 'Buscar notas',
@@ -147,6 +149,9 @@ export const pt: Record<MessageKey, string> = {
   'nb.autoLockHours': "{n} horas",
   'nb.autoLockNever': "Nunca",
   'nb.autoLockHint': "Quanto maior o tempo, mais tempo quem estiver com este dispositivo desbloqueado pode ler suas notas. \"Nunca\" só bloqueia quando você fecha o app.",
+  'nb.autoLockOff': "Desativado",
+  'nb.forgetDevice': "Esquecer este dispositivo",
+  'nb.rememberedHint': "Este dispositivo está lembrado: ele abre sem sua passphrase.",
   'nb.import': 'Importar',
   'nb.importFolder': 'Importar uma pasta de Markdown…',
   'nb.importFiles': 'Importar arquivos Markdown…',

@@ -96,6 +96,8 @@ export const vi: Record<MessageKey, string> = {
   'unlock.unexpectedError': 'Đã có lỗi xảy ra. Hãy thử lại.',
   'unlock.offlineHint': 'Bạn đang offline. Mở khoá để đọc và sửa bản trên máy này; thay đổi sẽ đồng bộ khi có mạng.',
   'unlock.recoverOffline': 'Khôi phục bằng mã cần có mạng, vì passphrase mới được lưu trên máy chủ.',
+  'unlock.remember': "Ghi nhớ trên thiết bị này",
+  'unlock.rememberHint': "Ai mở được trình duyệt này cũng đọc được ghi chú của bạn. Chỉ dùng trên thiết bị của riêng bạn.",
 
   'nb.searchLabel': 'Tìm trong ghi chú',
   'nb.searchPlaceholder': 'Tìm ghi chú',
@@ -154,6 +156,9 @@ export const vi: Record<MessageKey, string> = {
   'nb.autoLockHours': "{n} giờ",
   'nb.autoLockNever': "Không bao giờ",
   'nb.autoLockHint': "Thời gian càng dài, ai cầm thiết bị đang mở khoá này càng dễ đọc được ghi chú của bạn. \"Không bao giờ\" nghĩa là chỉ khoá khi bạn đóng ứng dụng.",
+  'nb.autoLockOff': "Tắt",
+  'nb.forgetDevice': "Quên thiết bị này",
+  'nb.rememberedHint': "Thiết bị này đã được ghi nhớ: mở ra không cần passphrase.",
   'nb.import': 'Nhập',
   'nb.importFolder': 'Nhập thư mục Markdown…',
   'nb.importFiles': 'Nhập file Markdown…',

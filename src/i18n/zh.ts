@@ -90,6 +90,8 @@ export const zh = {
   'unlock.unexpectedError': '出了点问题，请重试。',
   'unlock.offlineHint': '你当前处于离线状态。解锁后可查看和编辑本机副本，重新联网后更改会自动同步。',
   'unlock.recoverOffline': '用恢复码找回需要联网，因为新口令要保存到服务器。',
+  'unlock.remember': "在此设备上记住",
+  'unlock.rememberHint': "能打开这个浏览器的任何人都能读到你的笔记。只在你自己的设备上使用。",
 
   'nb.searchLabel': '搜索笔记',
   'nb.searchPlaceholder': '搜索笔记',
@@ -148,6 +150,9 @@ export const zh = {
   'nb.autoLockHours': "{n} 小时",
   'nb.autoLockNever': "从不",
   'nb.autoLockHint': "时间越长，拿到这台已解锁设备的人就越久能读到你的笔记。选择“从不”时，只有关闭应用才会锁定。",
+  'nb.autoLockOff': "关闭",
+  'nb.forgetDevice': "忘记此设备",
+  'nb.rememberedHint': "此设备已记住：打开时无需输入口令。",
   'nb.import': '导入',
   'nb.importFolder': '导入 Markdown 文件夹…',
   'nb.importFiles': '导入 Markdown 文件…',

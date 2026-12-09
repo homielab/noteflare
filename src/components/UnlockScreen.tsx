@@ -301,6 +301,8 @@ function LockedFlow() {
   const [next, setNext] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [remember, setRemember] = useState(false)
+  const rememberId = useId()
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -309,11 +311,11 @@ function LockedFlow() {
     try {
       if (mode === 'pass') {
         if (!pass) throw new InputError(t('unlock.enterPassphrase'))
-        await unlock(pass)
+        await unlock(pass, remember)
       } else {
         if (!code.trim()) throw new InputError(t('unlock.enterRecoveryCode'))
         if (next.length < MIN_PASSPHRASE) throw new InputError(t('unlock.newTooShort', { n: MIN_PASSPHRASE }))
-        await recover(code, next)
+        await recover(code, next, remember)
       }
     } catch (err) {
       setError(err instanceof InputError ? err.message : messageOf(err))
@@ -325,7 +327,7 @@ function LockedFlow() {
     setBusy(true)
     setError(null)
     try {
-      await unlockWithPasskey()
+      await unlockWithPasskey(remember)
     } catch (err) {
       if (!(err instanceof PasskeyCancelledError)) setError(t('unlock.passkeyFailed'))
       setBusy(false)
@@ -372,6 +374,24 @@ function LockedFlow() {
               onChange={(e) => setNext(e.target.value)}
             />
           </>
+        )}
+        {/* The demo always opens unlocked; nothing to remember there. */}
+        {import.meta.env.VITE_DEMO !== '1' && (
+          <div className="grid gap-1">
+            <label className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                aria-describedby={`${rememberId}-hint`}
+                className="mt-0.5 size-4 accent-[var(--primary)]"
+              />
+              {t('unlock.remember')}
+            </label>
+            <p id={`${rememberId}-hint`} className="pl-7 text-sm text-muted-foreground">
+              {t('unlock.rememberHint')}
+            </p>
+          </div>
         )}
         {error && <ErrorText>{error}</ErrorText>}
         <Button size="lg" type="submit" disabled={busy}>

@@ -48,6 +48,7 @@ CI runs the type-check, both builds and `bun run test:critical`: only the tests 
 | --- | --- |
 | `crypto`, `passkeys` | Notes can't be decrypted, or are readable by the server |
 | `sync`, `merge` | Edits are lost or overwritten between devices or offline |
+| `rememberDevice` | A remembered key opens the wrong vault, or another account gets it |
 | `auth`, `setup`, `tokens` | Someone else gets in, or the owner is locked out; API clients break |
 | `shares` | A shared link leaks more than its note, or outlives its expiry |
 | `backups`, `export` | A backup or export can't be restored |

@@ -96,6 +96,8 @@ export const de: Record<MessageKey, string> = {
   'unlock.unexpectedError': 'Etwas ist schiefgelaufen. Versuch es erneut.',
   'unlock.offlineHint': 'Du bist offline. Entsperre, um die Kopie auf diesem Gerät zu lesen und zu bearbeiten; Änderungen werden synchronisiert, sobald du wieder online bist.',
   'unlock.recoverOffline': 'Wiederherstellen mit einem Code braucht eine Verbindung, weil die neue Passphrase auf dem Server gespeichert wird.',
+  'unlock.remember': "Auf diesem Gerät merken",
+  'unlock.rememberHint': "Jeder, der diesen Browser öffnen kann, kann deine Notizen lesen. Nutze es nur auf deinem eigenen Gerät.",
 
   'nb.searchLabel': 'Notizen durchsuchen',
   'nb.searchPlaceholder': 'Notizen suchen',
@@ -154,6 +156,9 @@ export const de: Record<MessageKey, string> = {
   'nb.autoLockHours': "{n} Stunden",
   'nb.autoLockNever': "Nie",
   'nb.autoLockHint': "Je länger die Zeit, desto länger kann jeder mit diesem entsperrten Gerät deine Notizen lesen. „Nie“ sperrt nur, wenn du die App schließt.",
+  'nb.autoLockOff': "Aus",
+  'nb.forgetDevice': "Dieses Gerät vergessen",
+  'nb.rememberedHint': "Dieses Gerät ist gemerkt: Es öffnet sich ohne deine Passphrase.",
   'nb.import': 'Importieren',
   'nb.importFolder': 'Markdown-Ordner importieren…',
   'nb.importFiles': 'Markdown-Dateien importieren…',

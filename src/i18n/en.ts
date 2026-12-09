@@ -94,6 +94,8 @@ export const en = {
   'unlock.unexpectedError': 'Something went wrong. Try again.',
   'unlock.offlineHint': "You're offline. Unlock to read and edit the copy on this device; changes sync when you're back online.",
   'unlock.recoverOffline': 'Recovering with a code needs a connection, because the new passphrase is saved on the server.',
+  'unlock.remember': "Remember on this device",
+  'unlock.rememberHint': "Anyone who can open this browser can read your notes. Use it only on your own device.",
 
   'nb.searchLabel': 'Search your notes',
   'nb.searchPlaceholder': 'Search notes',
@@ -152,6 +154,9 @@ export const en = {
   'nb.autoLockHours': "{n} hours",
   'nb.autoLockNever': "Never",
   'nb.autoLockHint': "A longer time means anyone holding this unlocked device can read your notes. Never locks only when you close the app.",
+  'nb.autoLockOff': "Off",
+  'nb.forgetDevice': "Forget this device",
+  'nb.rememberedHint': "This device is remembered: it opens without your passphrase.",
   'nb.import': 'Import',
   'nb.importFolder': 'Import a Markdown folder…',
   'nb.importFiles': 'Import Markdown files…',

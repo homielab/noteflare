@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, Moon, Palette, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Timer, Trash2, X } from 'lucide-react'
+import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, MonitorSmartphone, Moon, Palette, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Timer, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -57,7 +57,7 @@ function readLayout(): Layout {
 
 export function Notebook({ dek }: { dek: CryptoKey }) {
   const { t, lang, setLang } = useI18n()
-  const { email, lock, signOut, attachments, passkeySupport } = useVault()
+  const { email, lock, signOut, attachments, passkeySupport, remembered } = useVault()
   const attachmentsState = useMemo(() => ({ dek, enabled: attachments }), [dek, attachments])
   // Decrypted images live only while the notebook is unlocked.
   useEffect(() => clearAttachments, [dek])
@@ -676,7 +676,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
                     <Timer /> <span className="flex-1">{t('nb.autoLock')}</span>
-                    <span className="text-xs text-muted-foreground">{autoLockLabel(autoLockChoice)}</span>
+                    <span className="text-xs text-muted-foreground">{remembered ? t('nb.autoLockOff') : autoLockLabel(autoLockChoice)}</span>
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                     {AUTO_LOCK_OPTIONS.map((v) => (
@@ -686,9 +686,17 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                       </DropdownMenuItem>
                     ))}
                     <DropdownMenuSeparator />
-                    <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">{t('nb.autoLockHint')}</p>
+                    <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">{remembered ? t('nb.rememberedHint') : t('nb.autoLockHint')}</p>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
+                {remembered && (
+                  <>
+                    <DropdownMenuItem onSelect={() => transition(lock)}>
+                      <MonitorSmartphone /> {t('nb.forgetDevice')}
+                    </DropdownMenuItem>
+                    <p className="px-2 pb-1.5 text-xs text-muted-foreground">{t('nb.rememberedHint')}</p>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 {/* The demo has no server for tokens, and its passphrase is fixed (shown in the banner). */}
                 {import.meta.env.VITE_DEMO !== '1' && (
