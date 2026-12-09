@@ -43,7 +43,7 @@ A simple, private, serverless notes app — end-to-end encrypted, completely fre
 - 🗝️ **Recovery code**: forget your passphrase without losing your notes, and change it without re-encrypting anything.
 - 👆 **Unlock with a passkey**: Face ID, Touch ID, Windows Hello or a security key instead of typing your passphrase, still end-to-end encrypted.
 - 🔗 **Share a note by link**: send a read-only copy of one note that opens without signing in. It is encrypted with a key that lives only in the link, so the server can't read it. Links can expire after 1, 7 or 30 days, and you can revoke them any time.
-- 🔒 **Auto-lock**: keys are wiped from memory after 15 minutes idle or with one click.
+- 🔒 **Auto-lock**: keys are wiped from memory after an idle time you choose (15 minutes by default, up to 4 hours or never) or with one click.
 - ✍️ **A Markdown editor that helps**: lists and checklists continue when you press Enter, Tab indents, and one tap turns lines into a checklist.
 - 🌗 **Light and dark, grid or list, mobile-ready**, keyboard shortcuts (press `?` to see them) and reduced-motion support.
 - 🔄 **Update notices and release notes in the app**, checked by your own Worker, with no tracking.

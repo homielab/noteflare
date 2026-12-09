@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, Moon, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Trash2, X } from 'lucide-react'
+import { Archive, Bell, Check, Coffee, Download, FileInput, Fingerprint, FileUp, FolderUp, HardDriveDownload, Images, Import, Info, Keyboard, KeyRound, Languages, LayoutGrid, Lock, LogOut, Moon, Pencil, Plug, Plus, RefreshCw, Rows3, Search, SquareCheckBig, StickyNote, Sun, Tag, Timer, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -11,6 +11,7 @@ import { copyNote, emptyNote, isEmptyNote, useNotes, type Note, type NotePatch }
 import { prefersReducedMotion, transition, VT_CLASS, vtName } from '@/lib/motion'
 import { LANGS, useI18n } from '@/i18n'
 import { useTheme } from '@/hooks/useTheme'
+import { AUTO_LOCK_OPTIONS, readAutoLock, writeAutoLock, type AutoLock } from '@/lib/autoLock'
 import { useInstallPrompt } from '@/lib/pwa'
 import { NoteCard, type ReorderHandlers } from './NoteCard'
 import { cardProps, MAX_REVEAL, stableHandlers, type BoardState, type CardHandlers } from '@/lib/cardProps'
@@ -63,6 +64,9 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
   const [iosHelpOpen, setIosHelpOpen] = useState(false)
   const store = useNotes(dek)
   const { theme, setTheme } = useTheme()
+  const [autoLockChoice, setAutoLockChoice] = useState(readAutoLock)
+  const autoLockLabel = (v: AutoLock) =>
+    v === 0 ? t('nb.autoLockNever') : v === 60 ? t('nb.autoLockHour') : v >= 120 ? t('nb.autoLockHours', { n: v / 60 }) : t('nb.autoLockMinutes', { n: v })
   const [view, setView] = useState<View>({ kind: 'notes' })
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Note | null>(null)
@@ -651,6 +655,22 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                         {l.name}
                       </DropdownMenuItem>
                     ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Timer /> <span className="flex-1">{t('nb.autoLock')}</span>
+                    <span className="text-xs text-muted-foreground">{autoLockLabel(autoLockChoice)}</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {AUTO_LOCK_OPTIONS.map((v) => (
+                      <DropdownMenuItem key={v} onSelect={() => { writeAutoLock(v); setAutoLockChoice(v) }}>
+                        <span className="grid size-4 place-items-center">{autoLockChoice === v && <Check />}</span>
+                        {autoLockLabel(v)}
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">{t('nb.autoLockHint')}</p>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />

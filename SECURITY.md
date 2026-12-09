@@ -37,7 +37,7 @@ NoteFlare is pre-1.0. Only the latest release on `main` gets security fixes, so 
 
 ### What we don't protect against
 
-- **A compromised device or browser.** Malware, a malicious extension or someone with your unlocked laptop can read what you can read.
+- **A compromised device or browser.** Malware, a malicious extension or someone with your unlocked laptop can read what you can read. A longer auto-lock time (account menu → Auto-lock) leaves notes readable on an unlocked device for longer; keep it short on shared computers.
 - **A malicious build of the front end.** If whoever controls your deployment ships modified JavaScript, it can capture your passphrase. You run your own deployment, so this is you, but review changes you pull.
 - **Weak passphrases.** Argon2id slows guessing; it doesn't make "password1" safe.
 - **Metadata analysis.** See the table below.

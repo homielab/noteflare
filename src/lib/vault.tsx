@@ -7,10 +7,10 @@ import { blobCache } from './blobCache'
 import { keepOfflineCopy } from './pwa'
 import { transition } from './motion'
 import { watchIdle } from './idleLock'
+import { AUTO_LOCK_EVENT, autoLockMs, readAutoLock } from './autoLock'
 import { createVault, newPasskeySalt, rewrapVault, unlockWithPasskey as unwrapWithPasskey, unlockWithPassphrase, unlockWithRecovery, wrapDekForPasskey, WrongSecretError } from './crypto'
 import { createPasskey, getPasskeySecret, passkeysSupported } from './passkeys'
 
-const IDLE_LOCK_MS = 15 * 60 * 1000
 const SIGN_OUT_CHANNEL = 'noteflare:sign-out'
 
 /**
@@ -143,11 +143,27 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     setStatus((s) => (s === 'unlocked' ? 'locked' : s))
   }, [])
 
+  // The auto-lock time is a per-device setting, changed in the account menu (or in another tab).
+  const [autoLock, setAutoLock] = useState(readAutoLock)
+  useEffect(() => {
+    const sync = () => setAutoLock(readAutoLock())
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'autoLock' || e.key === null) sync()
+    }
+    window.addEventListener(AUTO_LOCK_EVENT, sync)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(AUTO_LOCK_EVENT, sync)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [])
+
   // Auto-lock when idle.
   useEffect(() => {
-    if (status !== 'unlocked') return
-    return watchIdle(IDLE_LOCK_MS, lock)
-  }, [status, lock])
+    const ms = autoLockMs(autoLock)
+    if (status !== 'unlocked' || ms === null) return
+    return watchIdle(ms, lock)
+  }, [status, lock, autoLock])
 
   const setup = useCallback(async (passphrase: string) => {
     const created = await createVault(passphrase)
