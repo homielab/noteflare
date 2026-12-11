@@ -77,6 +77,7 @@ const banner: Record<string, BannerText> = {
   fr: { notice: 'Démo : les notes restent dans ce navigateur', passphrase: 'Phrase secrète', deploy: 'Déployer la vôtre', reset: 'Réinitialiser la démo', resetConfirm: 'Réinitialiser la démo ? Vos modifications sont supprimées et les notes d’exemple reviennent.' },
   de: { notice: 'Demo: Notizen bleiben in diesem Browser', passphrase: 'Passphrase', deploy: 'Eigene Instanz einrichten', reset: 'Demo zurücksetzen', resetConfirm: 'Demo zurücksetzen? Deine Änderungen werden gelöscht und die Beispielnotizen kommen zurück.' },
   pt: { notice: 'Demo: as notas ficam neste navegador', passphrase: 'Frase secreta', deploy: 'Implante a sua', reset: 'Reiniciar demo', resetConfirm: 'Reiniciar a demo? Suas alterações são apagadas e as notas de exemplo voltam.' },
+  ja: { notice: 'デモ: メモはこのブラウザー内にだけ保存されます', passphrase: 'パスフレーズ', deploy: '自分用にデプロイ', reset: 'デモをリセット', resetConfirm: 'デモをリセットしますか？ 変更内容は削除され、サンプルのメモが元に戻ります。' },
 }
 
 export const bannerText = (lang: string): BannerText => banner[lang] ?? banner.en
