@@ -120,6 +120,15 @@ const STRINGS = {
     net: 'Não foi possível carregar a nota. Tente de novo em instantes.',
     foot: 'Compartilhada pelo NoteFlare. Descriptografada no seu navegador; o servidor só guarda texto cifrado.',
   },
+  ja: {
+    title: '共有されたメモ',
+    loading: '復号中…',
+    gone: 'このリンクは有効期限が切れたか、無効になりました。',
+    noKey: 'このリンクは不完全です。# 以降の部分がありません。',
+    bad: 'このメモを復号できませんでした。リンク全体をコピーできているか確認してください。',
+    net: 'メモを読み込めませんでした。しばらくしてからもう一度お試しください。',
+    foot: 'NoteFlare から共有されました。お使いのブラウザー内で復号されます。サーバーには暗号文だけが保存されます。',
+  },
 }
 
 /**

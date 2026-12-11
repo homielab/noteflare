@@ -7,6 +7,7 @@ import { fr } from '../src/i18n/fr'
 import { de } from '../src/i18n/de'
 import { pt } from '../src/i18n/pt'
 import { zh } from '../src/i18n/zh'
+import { ja } from '../src/i18n/ja'
 
 const LOCALES: [string, Record<MessageKey, string>][] = [
   ['vi', vi],
@@ -15,6 +16,7 @@ const LOCALES: [string, Record<MessageKey, string>][] = [
   ['de', de],
   ['pt', pt],
   ['zh', zh],
+  ['ja', ja],
 ]
 
 describe('i18n locales', () => {
@@ -38,8 +40,10 @@ describe('detectLang', () => {
     expect(detectLang(['de-DE', 'en'])).toBe('de')
     expect(detectLang(['zh-CN'])).toBe('zh')
     expect(detectLang(['zh-Hans', 'en'])).toBe('zh')
-    expect(detectLang(['ja-JP'])).toBe('en')
-    expect(detectLang(['ja', 'es-MX'])).toBe('es')
+    expect(detectLang(['ja-JP'])).toBe('ja')
+    expect(detectLang(['ja', 'es-MX'])).toBe('ja')
+    expect(detectLang(['ko-KR'])).toBe('en')
+    expect(detectLang(['ko', 'es-MX'])).toBe('es')
     expect(detectLang([])).toBe('en')
   })
 })
