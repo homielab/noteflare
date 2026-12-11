@@ -7,9 +7,10 @@ import { de } from './de'
 import { pt } from './pt'
 import { zh } from './zh'
 import { ja } from './ja'
+import { ar } from './ar'
 
 export type { MessageKey }
-export type Lang = 'en' | 'vi' | 'es' | 'fr' | 'de' | 'pt' | 'zh' | 'ja'
+export type Lang = 'en' | 'vi' | 'es' | 'fr' | 'de' | 'pt' | 'zh' | 'ja' | 'ar'
 export const LANGS: { code: Lang; name: string }[] = [
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
@@ -19,9 +20,10 @@ export const LANGS: { code: Lang; name: string }[] = [
   { code: 'vi', name: 'Tiếng Việt' },
   { code: 'zh', name: '简体中文' },
   { code: 'ja', name: '日本語' },
+  { code: 'ar', name: 'العربية' },
 ]
 
-const dicts: Record<Lang, Record<MessageKey, string>> = { en, vi, es, fr, de, pt, zh, ja }
+const dicts: Record<Lang, Record<MessageKey, string>> = { en, vi, es, fr, de, pt, zh, ja, ar }
 
 /**
  * Pick the first browser language we speak, by prefix ('es-419' → 'es',
@@ -37,6 +39,7 @@ export function detectLang(prefs: readonly string[]): Lang {
     if (p.startsWith('vi')) return 'vi'
     if (p.startsWith('zh')) return 'zh'
     if (p.startsWith('ja')) return 'ja'
+    if (p.startsWith('ar')) return 'ar'
     if (p.startsWith('en')) return 'en'
   }
   return 'en'
@@ -78,6 +81,7 @@ const DATE_LOCALES: Record<Lang, string> = {
   pt: 'pt-BR',
   zh: 'zh-CN',
   ja: 'ja-JP',
+  ar: 'ar',
 }
 
 export const dateLocale = () => DATE_LOCALES[current]

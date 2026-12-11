@@ -11,6 +11,7 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 - Search matches are highlighted on the cards, and a card shows the matching line when it is further down the note.
 - When a search finds nothing in the current view, it says how many notes match in Notes, Archive or Trash, with a button to go there.
 - SDK: `list({ query })`; the MCP `search_notes` tool matches the same way as the app.
+- Arabic UI. NoteFlare now picks العربية automatically for Arabic browsers, and it can also be selected from the account menu. Shared-link pages and the demo banner are translated too.
 
 ### Fixed
 
