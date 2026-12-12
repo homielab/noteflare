@@ -4,6 +4,8 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
 ### Added
 
 - Japanese UI. NoteFlare now picks 日本語 automatically for Japanese browsers, and it can also be selected from the account menu. Shared-link pages and the demo banner are translated too.
@@ -203,7 +205,8 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/homielab/noteflare/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/homielab/noteflare/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/homielab/noteflare/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/homielab/noteflare/compare/v0.10.0...v0.11.0
