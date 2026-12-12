@@ -445,6 +445,7 @@ export const zh = {
   'up.updatingBody': 'Cloudflare 会在几分钟内部署新版本。准备就绪后，NoteFlare 会提示你刷新。',
   'up.updateFailed': '无法开始更新，请检查 Worker 设置中的 GitHub 令牌和仓库。',
   'up.howTo': '如何更新',
+  'up.guideUrl': 'https://noteflare.homielab.com/start/update/',
   'up.viewRelease': '更新说明',
   'up.checkAgain': '再次检查',
   'up.toast': 'NoteFlare {v} 已发布。',

@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- "How to update" opens the update guide again, in Vietnamese when the app is, and the update badge in the menu no longer squeezes its label.
+
 ## [0.14.0] - 2026-12-13
 
 ### Changed

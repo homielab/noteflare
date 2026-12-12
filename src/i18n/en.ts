@@ -450,6 +450,7 @@ export const en = {
   'up.updatingBody': "Cloudflare deploys the new version in a few minutes. NoteFlare offers to reload when it's ready.",
   'up.updateFailed': "Couldn't start the update. Check the GitHub token and repository in your Worker settings.",
   'up.howTo': "How to update",
+  'up.guideUrl': 'https://noteflare.homielab.com/start/update/',
   'up.viewRelease': "Release notes",
   'up.checkAgain': "Check again",
   'up.toast': "NoteFlare {v} is available.",

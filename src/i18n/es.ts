@@ -452,6 +452,7 @@ export const es: Record<MessageKey, string> = {
   'up.updatingBody': "Cloudflare publica la nueva versión en unos minutos. NoteFlare te ofrecerá recargar cuando esté lista.",
   'up.updateFailed': "No se pudo iniciar la actualización. Revisa el token de GitHub y el repositorio en la configuración del Worker.",
   'up.howTo': 'Cómo actualizar',
+  'up.guideUrl': 'https://noteflare.homielab.com/start/update/',
   'up.viewRelease': 'Notas de la versión',
   'up.checkAgain': 'Comprobar de nuevo',
   'up.toast': 'NoteFlare {v} está disponible.',

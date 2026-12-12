@@ -432,6 +432,7 @@ export const ja = {
   'up.updatingBody': 'Cloudflare が数分で新しいバージョンをデプロイします。準備ができたら、NoteFlare が再読み込みを提案します。',
   'up.updateFailed': 'アップデートを開始できませんでした。Worker の設定で、GitHub トークンとリポジトリを確認してください。',
   'up.howTo': 'アップデート方法',
+  'up.guideUrl': 'https://noteflare.homielab.com/start/update/',
   'up.viewRelease': 'リリースノート',
   'up.checkAgain': '再確認',
   'up.toast': 'NoteFlare {v} が利用できます。',

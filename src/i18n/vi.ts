@@ -452,6 +452,7 @@ export const vi: Record<MessageKey, string> = {
   'up.updatingBody': "Cloudflare sẽ deploy phiên bản mới trong vài phút. NoteFlare sẽ đề nghị tải lại khi xong.",
   'up.updateFailed': "Không bắt đầu cập nhật được. Kiểm tra GitHub token và repository trong cài đặt Worker.",
   'up.howTo': "Cách cập nhật",
+  'up.guideUrl': 'https://noteflare.homielab.com/vi/start/update/',
   'up.viewRelease': "Ghi chú phát hành",
   'up.checkAgain': "Kiểm tra lại",
   'up.toast': "Đã có NoteFlare {v}.",

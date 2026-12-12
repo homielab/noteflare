@@ -402,6 +402,7 @@ export const pt: Record<MessageKey, string> = {
   'up.noReleasesBody': "Nada foi publicado a partir da fonte de atualizações ainda.",
   'up.checked': "Verificado {when}",
   'up.howTo': "Como atualizar",
+  'up.guideUrl': 'https://noteflare.homielab.com/start/update/',
   'up.viewRelease': "Notas da versão",
   'up.checkAgain': "Verificar de novo",
   'up.toast': "NoteFlare {v} está disponível.",

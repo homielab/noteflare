@@ -14,7 +14,6 @@ import {
   DONATE_URL,
   ISSUES_URL,
   REPO_URL,
-  UPDATE_GUIDE_URL,
   type UpdateState,
 } from '@/lib/updates'
 import { NoteMarkdown } from './NoteMarkdown'
@@ -164,7 +163,7 @@ function UpdateStatus({ state, onCheck }: { state: UpdateState; onCheck: () => v
                   )
                 ) : (
                   <Button size="sm" asChild>
-                    <a href={UPDATE_GUIDE_URL} target="_blank" rel="noopener noreferrer">
+                    <a href={t('up.guideUrl')} target="_blank" rel="noopener noreferrer">
                       {t('up.howTo')}
                     </a>
                   </Button>

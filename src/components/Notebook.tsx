@@ -600,7 +600,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuContent align="end" className="w-auto min-w-64 max-w-[calc(100vw-1rem)]">
                 <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
                 {/* The sync state in words: on a phone the header only has room for its icon. */}
                 <DropdownMenuItem onSelect={syncNow} className="text-xs text-muted-foreground">
@@ -723,9 +723,9 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openAbout('updates')}>
-                  <Info /> {t('nb.about')}
+                  <Info /> <span className="whitespace-nowrap">{t('nb.about')}</span>
                   {updates.updateAvailable && (
-                    <span className="ml-auto rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
+                    <span className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
                   )}
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
