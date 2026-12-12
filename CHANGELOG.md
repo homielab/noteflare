@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- Arabic UI. NoteFlare now picks العربية automatically for Arabic browsers, and it can also be selected from the account menu. Shared-link pages and the demo banner are translated too.
+
 ## [0.14.0] - 2026-12-13
 
 ### Changed
