@@ -4,6 +4,8 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
 ### Fixed
 
 - "How to update" opens the update guide again, in Vietnamese when the app is, and the update badge in the menu no longer squeezes its label.
@@ -215,7 +217,8 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/homielab/noteflare/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/homielab/noteflare/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/homielab/noteflare/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/homielab/noteflare/compare/v0.12.0...v0.12.1
