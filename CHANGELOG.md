@@ -4,6 +4,12 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+### Changed
+
+- Under-the-hood updates keep your NoteFlare server fresh, fast and secure. Nothing to relearn.
+
 ## [0.13.0] - 2026-12-12
 
 ### Added
@@ -205,7 +211,8 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/homielab/noteflare/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/homielab/noteflare/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/homielab/noteflare/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/homielab/noteflare/compare/v0.11.0...v0.12.0
