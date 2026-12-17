@@ -301,7 +301,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
     })
   }
 
-  const copy = (note: Note) => {
+  const duplicate = (note: Note) => {
     transition(() => void upsert(copyNote(note), { immediate: true }))
     toast(t('nb.copied'))
   }
@@ -430,7 +430,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
   // Cards are memoized and there may be hundreds: their handlers keep one identity for good,
   // so an edit to one note (a new `store.byId` per keystroke) re-renders only that note's card.
   const handlersRef = useRef<CardHandlers>(null as never)
-  handlersRef.current = { onOpen: open, onChange: change, onDeleteForever: deleteForever, onCopy: copy, onSelect: toggleSelected }
+  handlersRef.current = { onOpen: open, onChange: change, onDeleteForever: deleteForever, onSelect: toggleSelected }
   const [cardHandlers] = useState(() => stableHandlers(() => handlersRef.current))
   const board: BoardState = {
     editingId: editing?.id ?? null,
@@ -912,7 +912,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
         onSave={(n) => upsert(n)}
         onClose={closeEditor}
         onDeleteForever={deleteForever}
-        onCopy={copy}
+        onDuplicate={duplicate}
       />
       <RenameLabelDialog label={renaming} labels={labels} onClose={() => setRenaming(null)} onRename={renameLabel} />
       <ChangePassphraseDialog open={pwOpen} onOpenChange={setPwOpen} />

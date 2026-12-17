@@ -20,6 +20,11 @@ export function copyNote(n: Note): Note {
   return { ...emptyNote(), title: n.title, body: n.body, color: n.color, labels: [...n.labels], archived: n.archived, ...(n.extra && { extra: n.extra }) }
 }
 
+/** What "Copy text" puts on the clipboard: the title, a blank line, then the Markdown body. */
+export function noteText(n: Pick<Note, 'title' | 'body'>): string {
+  return [n.title.trim(), n.body.trim()].filter(Boolean).join('\n\n')
+}
+
 export function emptyNote(): Note {
   const now = Date.now()
   return {

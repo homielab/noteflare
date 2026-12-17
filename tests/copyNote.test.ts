@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { attachmentIds } from '../src/lib/attachments'
-import { copyNote, emptyNote, type Note } from '../src/lib/noteModel'
+import { copyNote, emptyNote, noteText, type Note } from '../src/lib/noteModel'
 
 const ID = '11111111-2222-4333-8444-555555555555'
 
@@ -33,5 +33,16 @@ describe('copyNote', () => {
     const used = new Set([original].flatMap((n) => attachmentIds(n.body)))
     expect(mine).toEqual([ID])
     expect(mine.filter((a) => !used.has(a))).toEqual([])
+  })
+})
+
+describe('noteText', () => {
+  it('puts the title, a blank line, then the body', () => {
+    expect(noteText({ title: ' T ', body: 'line 1\nline 2\n' })).toBe('T\n\nline 1\nline 2')
+  })
+
+  it('leaves out an empty title or body', () => {
+    expect(noteText({ title: '', body: 'b' })).toBe('b')
+    expect(noteText({ title: 'T', body: '  ' })).toBe('T')
   })
 })

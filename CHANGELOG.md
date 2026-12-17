@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- The copy button on a note copies its text to the clipboard. "Make a copy" is now in the open note's toolbar, with its own icon.
+
 ## [0.15.0] - 2026-12-13
 
 ### Fixed

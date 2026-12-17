@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { Archive, ArchiveRestore, Copy, Pin, RotateCcw, Share2, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, Copy, CopyPlus, Pin, RotateCcw, Share2, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
-import type { Note, NotePatch } from '@/lib/notes'
+import { noteText, type Note, type NotePatch } from '@/lib/notes'
 import { ColorPicker } from './ColorPicker'
 import { ReminderMenu } from './ReminderMenu'
 import { ShareDialog } from './ShareDialog'
@@ -12,7 +13,8 @@ interface Props {
   note: Note
   onChange: (patch: NotePatch) => void
   onDeleteForever: () => void
-  onCopy: () => void
+  /** Shown only where there is room (the editor); a card's row is full. */
+  onDuplicate?: () => void
 }
 
 function Act({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
@@ -43,7 +45,7 @@ export function PinButton({ note, onChange }: Pick<Props, 'note' | 'onChange'>) 
   )
 }
 
-export function NoteActions({ note, onChange, onDeleteForever, onCopy }: Props) {
+export function NoteActions({ note, onChange, onDeleteForever, onDuplicate }: Props) {
   const { t } = useI18n()
   const [sharing, setSharing] = useState(false)
   if (note.trashedAt) {
@@ -77,9 +79,22 @@ export function NoteActions({ note, onChange, onDeleteForever, onCopy }: Props) 
           <ShareDialog note={note} open={sharing} onOpenChange={setSharing} />
         </>
       )}
-      <Act label={t('act.copy')} onClick={onCopy}>
+      <Act
+        label={t('act.copyText')}
+        onClick={() =>
+          navigator.clipboard.writeText(noteText(note)).then(
+            () => toast(t('nb.textCopied')),
+            () => toast.error(t('nb.copyFailed')),
+          )
+        }
+      >
         <Copy />
       </Act>
+      {onDuplicate && (
+        <Act label={t('act.copy')} onClick={onDuplicate}>
+          <CopyPlus />
+        </Act>
+      )}
       <Act label={t('act.trash')} onClick={() => onChange({ trashedAt: Date.now(), pinned: false })}>
         <Trash2 />
       </Act>
