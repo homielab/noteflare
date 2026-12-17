@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CloudOff, KeyRound, LockKeyhole } from 'lucide-react'
+import { CloudAlert, CloudOff, KeyRound, LockKeyhole } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { dateLocale, useI18n } from '@/i18n'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -29,6 +29,7 @@ export function useSyncLabel(status: SyncStatus): string {
 
   if (status.authExpired) return status.pending ? t('save.signInPending', { n: status.pending }) : t('save.signIn')
   if (!status.online) return status.pending ? t('save.offlinePending', { n: status.pending }) : t('save.offline')
+  if (status.serverError) return status.pending ? t('save.serverErrorPending', { n: status.pending }) : t('save.serverError')
   if (status.syncing) return t('save.syncing')
   if (status.pending) return t('save.encrypting')
   if (status.lastSyncedAt === null) return t('save.e2e')
@@ -40,8 +41,8 @@ export function useSyncLabel(status: SyncStatus): string {
 
 /**
  * Sync state in the header. The lock breathes while encrypting and pushing and
- * sparks when everything is saved; offline and expired-session states take over
- * when they apply. Clicking it syncs now.
+ * sparks when everything is saved; offline, expired-session and server-error
+ * states take over when they apply. Clicking it syncs now.
  */
 export function SaveIndicator({ status, onSignIn, onSync }: Props) {
   const { t } = useI18n()
@@ -52,13 +53,13 @@ export function SaveIndicator({ status, onSignIn, onSync }: Props) {
 
   useEffect(() => {
     let timer: number | undefined
-    if (wasBusy.current && !busy && status.online && !status.authExpired) {
+    if (wasBusy.current && !busy && status.online && !status.authExpired && !status.serverError) {
       setJustSaved(true)
       timer = window.setTimeout(() => setJustSaved(false), 1800)
     }
     wasBusy.current = busy
     return () => window.clearTimeout(timer)
-  }, [busy, status.online, status.authExpired])
+  }, [busy, status.online, status.authExpired, status.serverError])
 
   if (status.authExpired) {
     return (
@@ -88,6 +89,24 @@ export function SaveIndicator({ status, onSignIn, onSync }: Props) {
           <CloudOff className="size-4" />
           <span className="max-md:sr-only">{label}</span>
           {status.pending > 0 && <span className="tabular-nums md:hidden">{status.pending}</span>}
+        </button>
+      </Tooltip>
+    )
+  }
+
+  if (status.serverError) {
+    return (
+      <Tooltip label={t('save.serverErrorHint')}>
+        <button
+          type="button"
+          onClick={onSync}
+          aria-live="polite"
+          className="flex h-9 items-center gap-2 rounded-full bg-flare/15 px-3 text-xs text-foreground outline-none hover:bg-flare/25 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <CloudAlert className="size-4 text-flare" />
+          <span className="max-md:sr-only">{label}</span>
+          {status.pending > 0 && <span className="tabular-nums text-muted-foreground md:hidden">{status.pending}</span>}
+          <span className="font-medium underline underline-offset-2 max-md:sr-only">{t('save.retry')}</span>
         </button>
       </Tooltip>
     )

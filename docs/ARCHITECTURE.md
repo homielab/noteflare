@@ -110,6 +110,13 @@ The web app is offline-first. The UI reads and writes IndexedDB; NoteSync moves 
 
 **Retrying.** Failed pushes retry every 5 seconds and when the tab becomes visible again. Nothing is lost while offline: the outbox lives in IndexedDB.
 
+**When something fails.** No failure that can cost edits is silent:
+
+- The server answers 5xx / 429 twice in a row (or syncing breaks for a reason that isn't the network): the status shows "Can't reach the server" with the unsynced count and Retry. Automatic retries back off (4 s doubling to 60 s); the queue is kept and the state clears on the first success.
+- IndexedDB can't be opened or a write fails (storage full): one warning per page load. Edits stay in memory and still sync while the tab is open; closing the tab with unsynced edits asks first.
+- A note that can't be decrypted on this device is counted above the board. Its ciphertext stays in the cache and on the server; it leaves the device only when the server no longer has it.
+- A render crash shows a fallback with Reload (`ErrorBoundary.tsx`). Errors go to the browser console only.
+
 The SDK's `save()` uses the same merge, so a script and the web app can edit one note safely.
 
 ## Images: thumbnails and the device cache

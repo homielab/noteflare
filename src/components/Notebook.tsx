@@ -219,7 +219,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
   })
 
   const { update, upsert, flush, discard, destroy, importMany, status } = store
-  const saveState = !status.online || status.authExpired ? 'local' : status.syncing || status.pending ? 'saving' : 'idle'
+  const saveState = !status.online || status.authExpired || status.serverError ? 'local' : status.syncing || status.pending ? 'saving' : 'idle'
 
   // Launches from outside the app: the "New note" shortcut, something shared to NoteFlare,
   // or .md files opened with the installed app. They wait until the notes have loaded.
@@ -791,6 +791,12 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
             <Button variant="outline" size="sm" onClick={() => void emptyTrash()}>
               <Trash2 /> {t('nb.emptyTrashButton')}
             </Button>
+          </div>
+        )}
+        {status.unreadable > 0 && (
+          <div role="status" className="mb-5 rounded-lg border border-border px-4 py-3 text-sm">
+            <p className="font-medium">{status.unreadable === 1 ? t('nb.unreadableOne') : t('nb.unreadable', { n: status.unreadable })}</p>
+            <p className="mt-1 text-muted-foreground">{t('nb.unreadableHint')}</p>
           </div>
         )}
         {appliedQuery.trim() && visible.length > 0 && (

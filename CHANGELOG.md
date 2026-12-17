@@ -4,6 +4,13 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- When the server can't be reached, the sync status now says so, shows how many changes are waiting and offers Retry, instead of "Encrypting…" forever.
+- NoteFlare warns you when this device can't store your edits (storage full or blocked), and keeps syncing them while the tab is open.
+- Notes that can't be opened on a device are now counted on the board instead of quietly missing. Nothing is deleted.
+- If the app crashes, you get a message with a Reload button instead of a blank page.
+
 ## [0.16.0] - 2026-12-17
 
 ### Changed

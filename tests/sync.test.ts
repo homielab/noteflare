@@ -13,7 +13,7 @@ import { NoteSync, type SyncApi } from '../src/lib/sync/engine'
 /** In-memory server with the same version semantics as worker/index.ts. */
 class FakeServer implements SyncApi {
   rows = new Map<string, EncryptedNote>()
-  mode: 'up' | 'offline' | 'expired' = 'up'
+  mode: 'up' | 'offline' | 'expired' | 'down' = 'up'
   clock = 1_000
   /** When set, putNote waits for this promise before answering. */
   gate: Promise<void> | null = null
@@ -21,6 +21,7 @@ class FakeServer implements SyncApi {
   private check() {
     if (this.mode === 'offline') throw new TypeError('Failed to fetch')
     if (this.mode === 'expired') throw new ApiError(401, null)
+    if (this.mode === 'down') throw new ApiError(503, null)
   }
   async listNotes(since: number) {
     this.check()
@@ -73,6 +74,7 @@ const hooks = {
   onMerged: () => events.push('merged'),
   onRejected: () => events.push('rejected'),
   onLoadFailed: () => events.push('loadFailed'),
+  onStorageFailed: () => events.push('storageFailed'),
   conflictTitle: (t: string) => `${t} (conflict copy)`,
 }
 
@@ -545,5 +547,154 @@ describe('fields from a newer app version', () => {
     await settle(e)
     expect(await readServer(id)).toMatchObject({ title: 'Groceries – Saturday', extra: changed })
     e.stop()
+  })
+})
+
+describe('failures are shown, never silent', () => {
+  it('reports a server that keeps failing, keeps the queue, backs off and recovers', async () => {
+    const e = newEngine()
+    await e.start()
+    server.mode = 'down'
+    const note = { ...emptyNote(), title: 'Kept' }
+    e.upsert(note, { immediate: true })
+    await settle(e) // several pushes, all answered 503
+    expect(e.getSnapshot().status).toMatchObject({ online: true, serverError: true, pending: 1, syncing: false })
+    expect(server.rows.size).toBe(0)
+    await until(async () => (await store.allOutbox()).length === 1)
+
+    // The timer waits after server errors...
+    const put = vi.spyOn(server, 'putNote')
+    e.retry()
+    expect(put).not.toHaveBeenCalled()
+    // ...and tries again once the wait is over.
+    const later = Date.now() + 10 * 60_000
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later)
+    e.retry()
+    clock.mockRestore()
+    expect(put).toHaveBeenCalledTimes(1)
+    await e.flush()
+    expect(e.getSnapshot().status).toMatchObject({ serverError: true, pending: 1 })
+
+    // Retry (the button) sends at once; success clears the state and nothing queued was lost.
+    server.mode = 'up'
+    await e.sync({ reconcile: true })
+    expect(e.getSnapshot().status).toMatchObject({ serverError: false, pending: 0 })
+    expect(await titleOf(server.rows.get(note.id)!)).toBe('Kept')
+    e.stop()
+  })
+
+  it('reports a failing pull and clears it when the server answers again', async () => {
+    const e = newEngine()
+    await e.start()
+    server.mode = 'down'
+    await e.sync()
+    expect(e.getSnapshot().status.serverError).toBe(false) // one failure is not "repeated"
+    await e.sync()
+    expect(e.getSnapshot().status).toMatchObject({ online: true, serverError: true })
+    server.mode = 'up'
+    await e.sync()
+    expect(e.getSnapshot().status.serverError).toBe(false)
+    e.stop()
+  })
+
+  it('reports a sync error that is not a network failure', async () => {
+    const e = newEngine()
+    await e.start()
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(server, 'putNote').mockRejectedValueOnce(new Error('unexpected'))
+    const note = { ...emptyNote(), title: 'Still here' }
+    e.upsert(note, { immediate: true })
+    await until(async () => e.getSnapshot().status.serverError)
+    log.mockRestore()
+    await e.sync()
+    expect(e.getSnapshot().status).toMatchObject({ serverError: false, pending: 0 })
+    expect(server.rows.has(note.id)).toBe(true)
+    e.stop()
+  })
+
+  it('warns once when the device cannot store edits, and still syncs them', async () => {
+    const broken: LocalStore = { ...store, putNotes: async () => false, putOutbox: async () => false }
+    const e = new NoteSync(dek, server, broken, hooks)
+    await e.start()
+    server.mode = 'offline'
+    const note = { ...emptyNote(), title: 'Only in memory' }
+    e.upsert(note, { immediate: true })
+    await until(async () => events.includes('storageFailed'))
+    await settle(e)
+    expect(e.getSnapshot().status).toMatchObject({ storageFailed: true, pending: 1 })
+    expect(e.hasUnsavedEdits()).toBe(true) // closing the tab now would lose it
+
+    server.mode = 'up'
+    e.update(note.id, { title: 'Reached the server' }, { immediate: true })
+    await settle(e)
+    await e.sync()
+    expect(await titleOf(server.rows.get(note.id)!)).toBe('Reached the server')
+    expect(e.hasUnsavedEdits()).toBe(false)
+    expect(events.filter((x) => x === 'storageFailed')).toHaveLength(1)
+    e.stop()
+  })
+
+  it('warns when the device store cannot be opened', async () => {
+    vi.stubGlobal('indexedDB', undefined)
+    try {
+      const none = createLocalStore(`test-none-${++dbCount}`)
+      expect(await none.available()).toBe(false)
+      expect(await none.putOutbox({ id: 'x', kind: 'delete', seq: 1 })).toBe(false)
+      const e = new NoteSync(dek, server, none, hooks)
+      await e.start()
+      expect(events).toContain('storageFailed')
+      const note = { ...emptyNote(), title: 'Online only' }
+      e.upsert(note, { immediate: true })
+      await settle(e)
+      expect(server.rows.has(note.id)).toBe(true)
+      e.stop()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('a store closed on purpose is not a failure', async () => {
+    await store.destroy()
+    expect(await store.available()).toBe(true)
+    expect(await store.putOutbox({ id: 'x', kind: 'delete', seq: 1 })).toBe(true)
+  })
+
+  it('counts notes it cannot decrypt and never deletes them', async () => {
+    const readable = emptyNote().id
+    const ok = await encryptNote(dek, readable, { title: 'Readable', body: '', color: 'default', labels: [] })
+    await server.putNote(readable, { ...ok, pinned: false, archived: false, trashedAt: null, position: 1, baseVersion: 0 })
+    const otherKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+    const lost = emptyNote().id
+    const { ciphertext, iv } = await encryptNote(otherKey, lost, { title: 'Other key', body: '', color: 'default', labels: [] })
+    const now = ++server.clock
+    server.rows.set(lost, { id: lost, ciphertext, iv, pinned: false, archived: false, trashedAt: null, position: 1, version: 1, createdAt: now, updatedAt: now })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const del = vi.spyOn(server, 'deleteNote')
+
+    const a = newEngine()
+    await a.start()
+    expect(a.getSnapshot().status.unreadable).toBe(1)
+    expect([...a.getSnapshot().notes.keys()]).toEqual([readable])
+    await until(async () => (await store.allNotes()).some((r) => r.id === lost))
+    a.stop()
+
+    // After a reload, offline: still counted from the device copy; a later sync keeps it everywhere.
+    server.mode = 'offline'
+    const b = newEngine()
+    await b.start()
+    expect(b.getSnapshot().status.unreadable).toBe(1)
+    server.mode = 'up'
+    await b.sync({ reconcile: true })
+    expect(b.getSnapshot().status.unreadable).toBe(1)
+    expect(server.rows.has(lost)).toBe(true)
+    expect((await store.allNotes()).some((r) => r.id === lost)).toBe(true)
+    expect(del).not.toHaveBeenCalled()
+
+    // Deleted for good on another device: only then it stops being counted here.
+    server.rows.delete(lost)
+    await b.sync({ reconcile: true })
+    expect(b.getSnapshot().status.unreadable).toBe(0)
+    b.stop()
+    warn.mockRestore()
   })
 })

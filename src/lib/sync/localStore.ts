@@ -5,8 +5,9 @@
  * chose "Remember on this device": then the data key is kept here too, as a
  * non-extractable CryptoKey (see rememberDevice.ts).
  *
- * If IndexedDB isn't available (some private modes), every call degrades to a
- * no-op and NoteFlare simply runs online-only.
+ * If IndexedDB isn't available (some private modes) or a write fails (storage
+ * full), calls degrade to no-ops and NoteFlare runs online-only; `available`
+ * and the result of `putNotes` / `putOutbox` let the caller tell the user.
  */
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { EncryptedNote, PutNoteBody, VaultRecord } from '../../../shared/types'
@@ -47,6 +48,8 @@ interface Schema extends DBSchema {
 }
 
 export interface LocalStore {
+  /** False when the database can't be opened on this device. */
+  available(): Promise<boolean>
   getMeta(): Promise<Meta | null>
   setMeta(patch: Partial<Meta>): Promise<void>
   getVault(): Promise<VaultRecord | null>
@@ -57,10 +60,12 @@ export interface LocalStore {
   setDeviceKey(email: string, k: DeviceKey): Promise<boolean>
   deleteDeviceKey(email: string): Promise<void>
   allNotes(): Promise<EncryptedNote[]>
-  putNotes(rows: EncryptedNote[]): Promise<void>
+  /** Returns false when the rows couldn't be stored (no IndexedDB, storage full). */
+  putNotes(rows: EncryptedNote[]): Promise<boolean>
   deleteNotes(ids: string[]): Promise<void>
   allOutbox(): Promise<OutboxEntry[]>
-  putOutbox(e: OutboxEntry): Promise<void>
+  /** Returns false when the change couldn't be stored: it then lives only in memory. */
+  putOutbox(e: OutboxEntry): Promise<boolean>
   deleteOutbox(id: string): Promise<void>
   clear(): Promise<void>
   /** Empty the cache, close it and delete the database. Later calls are no-ops. */
@@ -69,6 +74,8 @@ export interface LocalStore {
 
 export function createLocalStore(name = 'noteflare'): LocalStore {
   let dbp: Promise<IDBPDatabase<Schema> | null> | null = null
+  /** Destroyed on purpose (sign-out): writes are no-ops by design, not failures. */
+  let closed = false
 
   const db = () =>
     (dbp ??= (async () => {
@@ -102,7 +109,12 @@ export function createLocalStore(name = 'noteflare'): LocalStore {
     }
   }
 
+  /** A write whose failure the caller must know about. */
+  const write = async (fn: (d: IDBPDatabase<Schema>) => Promise<unknown>) =>
+    (await run(false, async (d) => (await fn(d), true))) || closed
+
   const store: LocalStore = {
+    available: async () => closed || !!(await db()),
     getMeta: () => run(null, async (d) => ((await d.get('kv', 'meta')) as Meta | undefined) ?? null),
     setMeta: (patch) =>
       run(undefined, async (d) => {
@@ -118,7 +130,7 @@ export function createLocalStore(name = 'noteflare'): LocalStore {
     deleteDeviceKey: (email) => run(undefined, (d) => d.delete('kv', `deviceKey:${email}`)),
     allNotes: () => run([], (d) => d.getAll('notes')),
     putNotes: (rows) =>
-      run(undefined, async (d) => {
+      write(async (d) => {
         if (!rows.length) return
         const tx = d.transaction('notes', 'readwrite')
         await Promise.all([...rows.map((r) => tx.store.put(r)), tx.done])
@@ -130,7 +142,7 @@ export function createLocalStore(name = 'noteflare'): LocalStore {
         await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done])
       }),
     allOutbox: () => run([], (d) => d.getAll('outbox')),
-    putOutbox: (e) => run(undefined, async (d) => void (await d.put('outbox', e))),
+    putOutbox: (e) => write((d) => d.put('outbox', e)),
     deleteOutbox: (id) => run(undefined, (d) => d.delete('outbox', id)),
     clear: () =>
       run(undefined, async (d) => {
@@ -146,6 +158,7 @@ export function createLocalStore(name = 'noteflare'): LocalStore {
       // Empty first: deleting can stay blocked by a tab that doesn't let go.
       await store.clear()
       const d = await db()
+      closed = true
       dbp = Promise.resolve(null)
       d?.close()
       if (typeof indexedDB === 'undefined') return
