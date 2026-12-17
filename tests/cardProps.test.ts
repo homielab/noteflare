@@ -45,4 +45,15 @@ describe('cardProps', () => {
     expect(cardProps(n, 0, { ...board, revealing: true }, handlers).revealIndex).toBe(0)
     expect(cardProps(n, 0, board, handlers).revealIndex).toBeUndefined()
   })
+
+  it('passes the search text as a plain string, and none when the search is empty', () => {
+    const n = emptyNote()
+    const handlers = stableHandlers(() => render(new Map(), []))
+    const searching = cardProps(n, 0, { ...board, highlight: 'ghi chu' }, handlers)
+    expect(searching.highlight).toBe('ghi chu')
+    // The same search again (another note edited, a card dragged): nothing new for the card.
+    const again = cardProps(n, 0, { ...board, highlight: 'ghi chu' }, handlers)
+    for (const key of Object.keys(searching) as (keyof typeof searching)[]) expect(Object.is(again[key], searching[key]), key).toBe(true)
+    expect(cardProps(n, 0, { ...board, highlight: '' }, handlers).highlight).toBeUndefined()
+  })
 })

@@ -214,6 +214,9 @@ export const vi: Record<MessageKey, string> = {
   'nb.layoutList': "Dạng danh sách",
   'nb.results': "Tìm thấy {n} ghi chú",
   'nb.resultOne': "Tìm thấy 1 ghi chú",
+  'nb.foundInNotes': "{n} trong Ghi chú",
+  'nb.foundInArchive': "{n} trong Lưu trữ",
+  'nb.foundInTrash': "{n} trong Thùng rác",
 
   'save.encrypting': 'Đang mã hoá…',
   'save.saved': 'Đã mã hoá và lưu',

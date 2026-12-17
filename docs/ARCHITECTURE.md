@@ -152,6 +152,6 @@ A daily cron trigger deletes notes that have been in the trash for more than 30 
 ## Design choices
 
 - **Cloudflare-only on purpose.** Workers, D1 and Access give a free, zero-maintenance deployment with login built in. The cost is portability; the API, SDK and Markdown export are there so data never gets stuck.
-- **No server-side search.** The server can't read notes, so search runs in the browser over decrypted notes.
+- **No server-side search.** The server can't read notes, so search runs in the browser over decrypted notes. Matching ignores case and accents and takes the words in any order (`packages/client/src/search.ts`, shared by the app, the SDK and the CLI); matches are marked on the cards with the CSS Custom Highlight API, which leaves the rendered note untouched.
 - **One codebase for crypto.** The web app, SDK and CLI share `packages/client`, so there is one implementation to review.
 - **No telemetry.** Nothing about you or your notes ever leaves your deployment. The Worker's only outbound requests are its release check, which you can turn off, and, if you turn on reminder notifications for a closed app, a content-free push to your browser's push service when a reminder is due.

@@ -19,6 +19,7 @@ import {
 } from './crypto.js'
 import { mergeNotes, type MergeSide } from './merge.js'
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, type EncryptedNote, type MeResponse, type PutNoteBody, type VaultRecord } from './protocol.js'
+import { noteMatches, searchTerms } from './search.js'
 
 export interface ClientOptions {
   /** Your NoteFlare URL, e.g. "https://notes.example.com". */
@@ -63,6 +64,8 @@ export interface ListOptions {
   trashed?: boolean
   /** Only notes with this label. */
   label?: string
+  /** Only notes whose title, body or labels contain every word, in any order; case and accents are ignored. */
+  query?: string
 }
 
 export class NoteFlareError extends Error {
@@ -137,12 +140,14 @@ export class NoteFlareClient {
 
   /** All notes, newest position first. Archived and trashed notes are left out unless asked for. */
   async list(opts: ListOptions = {}): Promise<Note[]> {
+    const terms = searchTerms(opts.query ?? '')
     const rows = await this.request<EncryptedNote[]>('GET', '/notes?since=0')
     const notes = await Promise.all(rows.map((r) => this.decrypt(r)))
     return notes
       .filter((n) => (opts.trashed ? true : !n.trashedAt))
       .filter((n) => (opts.archived || n.trashedAt ? true : !n.archived))
       .filter((n) => (opts.label ? n.labels.includes(opts.label) : true))
+      .filter((n) => noteMatches(n, terms))
       .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.position - a.position)
   }
 

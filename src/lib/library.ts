@@ -1,3 +1,4 @@
+import { foldText, noteMatches, searchTerms } from './search'
 import type { Note } from './noteModel'
 
 export interface LibraryItem {
@@ -96,17 +97,16 @@ export function filterLibrary(
   items: readonly LibraryItem[],
   filter: { query?: string; label?: string | null },
 ): LibraryItem[] {
-  const q = (filter.query ?? '').trim().toLocaleLowerCase()
+  const terms = searchTerms(filter.query ?? '')
   const label = filter.label
 
   return items.filter((item) => {
     const notes = label ? item.notes.filter((n) => n.labels.includes(label)) : item.notes
     if (!notes.length) return false
-    if (!q) return true
-    if (item.name.toLocaleLowerCase().includes(q)) return true
-    return notes.some((n) =>
-      `${n.title}\n${n.body}\n${n.labels.join(' ')}`.toLocaleLowerCase().includes(q),
-    )
+    if (!terms.length) return true
+    const name = foldText(item.name)
+    if (terms.every((term) => name.includes(term))) return true
+    return notes.some((n) => noteMatches(n, terms))
   })
 }
 

@@ -159,6 +159,12 @@
   content-visibility: auto;
 }
 
+/* Search matches on the cards (lib/searchMarks.ts). */
+::highlight(search) {
+  background-color: #fde047;
+  color: #1c1917;
+}
+
 /* Markdown inside notes — compact enough for small cards */
 .md {
   font-size: 0.9375rem;

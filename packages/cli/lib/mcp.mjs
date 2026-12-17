@@ -29,7 +29,7 @@ export function createTools(nf, { canWrite }) {
       inputSchema: {
         type: 'object',
         properties: {
-          query: str('Case-insensitive text to look for. Omit to list recent notes.'),
+          query: str('Words to look for, in any order; case and accents are ignored. Omit to list recent notes.'),
           label: str('Only notes with this label.'),
           archived: { type: 'boolean', description: 'Include archived notes (default false).' },
           limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Maximum results (default 50).' },
@@ -38,11 +38,11 @@ export function createTools(nf, { canWrite }) {
         required: [],
       },
       async handler(args) {
-        const q = typeof args.query === 'string' ? args.query.toLowerCase() : ''
+        const query = typeof args.query === 'string' ? args.query : undefined
         const limit = Math.min(Math.max(Math.trunc(args.limit ?? 50) || 50, 1), 200)
-        const notes = await nf.list({ archived: !!args.archived, label: args.label })
+        // The client matches the query: every word, any order, case and accents ignored.
+        const notes = await nf.list({ archived: !!args.archived, label: args.label, query })
         return notes
-          .filter((n) => !q || [n.title, n.body, ...n.labels].some((s) => s.toLowerCase().includes(q)))
           .slice(0, limit)
           .map((n) => ({
             id: n.id,

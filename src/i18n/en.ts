@@ -212,6 +212,9 @@ export const en = {
   'nb.layoutList': "List view",
   'nb.results': "{n} notes found",
   'nb.resultOne': "1 note found",
+  'nb.foundInNotes': "{n} in Notes",
+  'nb.foundInArchive': "{n} in Archive",
+  'nb.foundInTrash': "{n} in Trash",
 
   'save.encrypting': 'Encrypting…',
   'save.saved': 'Encrypted and saved',

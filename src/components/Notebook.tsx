@@ -15,6 +15,7 @@ import { BACKGROUNDS } from '@/lib/background'
 import { AUTO_LOCK_OPTIONS, readAutoLock, writeAutoLock, type AutoLock } from '@/lib/autoLock'
 import { useInstallPrompt } from '@/lib/pwa'
 import { NoteCard, type ReorderHandlers } from './NoteCard'
+import { noteMatches, searchTerms } from '@/lib/search'
 import { cardProps, MAX_REVEAL, stableHandlers, type BoardState, type CardHandlers } from '@/lib/cardProps'
 import { neighbourId, reorderPosition } from '@/lib/reorder'
 import { NoteEditor } from './NoteEditor'
@@ -166,25 +167,20 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
   const showLibrary = attachments || library.images.length + library.files.length > 0
 
   const visible = useMemo(() => {
-    const q = appliedQuery.trim().toLocaleLowerCase()
-    if (view.kind === 'reminders') {
-      return withReminders(store.notes).filter(
-        (n) => !q || `${n.title}\n${n.body}\n${n.labels.join(' ')}`.toLocaleLowerCase().includes(q),
-      )
-    }
-    return store.notes
-      .filter((n) => {
-        switch (view.kind) {
-          case 'notes': return !n.trashedAt && !n.archived
-          case 'archive': return !n.trashedAt && n.archived
-          case 'trash': return !!n.trashedAt
-          case 'label': return !n.trashedAt && n.labels.includes(view.label)
-          case 'images': return false
-        }
-      })
-      .filter((n) => !q || `${n.title}\n${n.body}\n${n.labels.join(' ')}`.toLocaleLowerCase().includes(q))
-      .sort(byPosition)
+    const terms = searchTerms(appliedQuery)
+    if (view.kind === 'reminders') return withReminders(store.notes).filter((n) => noteMatches(n, terms))
+    if (view.kind === 'images') return []
+    return store.notes.filter((n) => inView(n, view) && noteMatches(n, terms)).sort(byPosition)
   }, [store.notes, view, appliedQuery])
+
+  /** A search that finds nothing here: how many notes match in Notes, Archive and Trash. */
+  const elsewhere = useMemo(() => {
+    const terms = searchTerms(appliedQuery)
+    if (!terms.length || visible.length || view.kind === 'images') return []
+    return PLACES.filter((kind) => kind !== view.kind)
+      .map((kind) => ({ kind, n: store.notes.filter((n) => inView(n, { kind }) && noteMatches(n, terms)).length }))
+      .filter((place) => place.n > 0)
+  }, [store.notes, view, appliedQuery, visible.length])
 
   const pinned = view.kind === 'trash' || view.kind === 'reminders' ? [] : visible.filter((n) => n.pinned)
   const others = view.kind === 'trash' || view.kind === 'reminders' ? visible : visible.filter((n) => !n.pinned)
@@ -440,6 +436,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
     selected: selecting ? selected : null,
     reorder: canReorder ? reorder : undefined,
     revealing,
+    highlight: appliedQuery.trim(),
   }
 
   /** Delete everything in the trash forever, after asking. Images only those notes used go too. */
@@ -835,7 +832,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
         ) : view.kind === 'images' ? (
           <ImageLibrary library={library} query={appliedQuery} onOpenNote={openFromLibrary} />
         ) : !visible.length ? (
-          <Empty view={view} query={appliedQuery} onNew={newNote} />
+          <Empty view={view} query={appliedQuery} elsewhere={elsewhere} onGo={(kind) => go({ kind })} onNew={newNote} />
         ) : (
           <>
             {pinned.length > 0 && (
@@ -1001,7 +998,22 @@ function Skeleton({ label }: { label: string }) {
   )
 }
 
-function Empty({ view, query, onNew }: { view: View; query: string; onNew: () => void }) {
+/** The views a note is in exactly one of. */
+const PLACES = ['notes', 'archive', 'trash'] as const
+type Place = (typeof PLACES)[number]
+const PLACE_LABEL = { notes: 'nb.foundInNotes', archive: 'nb.foundInArchive', trash: 'nb.foundInTrash' } as const
+
+function inView(n: Note, view: View): boolean {
+  switch (view.kind) {
+    case 'notes': return !n.trashedAt && !n.archived
+    case 'archive': return !n.trashedAt && n.archived
+    case 'trash': return !!n.trashedAt
+    case 'label': return !n.trashedAt && n.labels.includes(view.label)
+    default: return false
+  }
+}
+
+function Empty({ view, query, elsewhere, onGo, onNew }: { view: View; query: string; elsewhere: { kind: Place; n: number }[]; onGo: (kind: Place) => void; onNew: () => void }) {
   const { t } = useI18n()
   const text = query
     ? t('nb.emptySearch', { q: query })
@@ -1017,6 +1029,15 @@ function Empty({ view, query, onNew }: { view: View; query: string; onNew: () =>
   return (
     <div className="mt-24 flex flex-col items-center gap-4 text-center">
       <p className="max-w-sm text-muted-foreground">{text}</p>
+      {elsewhere.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-2">
+          {elsewhere.map(({ kind, n }) => (
+            <Button key={kind} variant="outline" size="sm" onClick={() => onGo(kind)}>
+              {t(PLACE_LABEL[kind], { n })}
+            </Button>
+          ))}
+        </div>
+      )}
       {!query && view.kind === 'notes' && (
         <>
           <Button variant="outline" onClick={onNew}>

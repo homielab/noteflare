@@ -194,6 +194,9 @@ export const ja = {
   'nb.layoutList': 'リスト表示',
   'nb.results': '{n} 件のメモが見つかりました',
   'nb.resultOne': '1 件のメモが見つかりました',
+  'nb.foundInNotes': "メモに {n} 件",
+  'nb.foundInArchive': "アーカイブに {n} 件",
+  'nb.foundInTrash': "ゴミ箱に {n} 件",
 
   'save.encrypting': '暗号化中…',
   'save.saved': '暗号化して保存しました',

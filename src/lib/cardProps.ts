@@ -16,6 +16,8 @@ export interface BoardState {
   reorder?: ReorderHandlers
   /** The unlock animation is still playing. */
   revealing: boolean
+  /** The search text whose matches the cards mark; empty or omitted = none. */
+  highlight?: string
 }
 
 export type CardHandlers = Pick<NoteCardProps, 'onOpen' | 'onChange' | 'onDeleteForever'> & { onSelect: (id: string) => void }
@@ -36,6 +38,7 @@ export function cardProps(note: Note, index: number, board: BoardState, handlers
     dropTarget: board.overId === note.id,
     selecting: board.selected !== null,
     selected: board.selected?.has(note.id) ?? false,
+    highlight: board.highlight || undefined,
     ...handlers,
   }
 }

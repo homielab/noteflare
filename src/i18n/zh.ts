@@ -208,6 +208,9 @@ export const zh = {
   'nb.layoutList': '列表视图',
   'nb.results': '找到 {n} 篇笔记',
   'nb.resultOne': '找到 1 篇笔记',
+  'nb.foundInNotes': "笔记中有 {n} 条",
+  'nb.foundInArchive': "归档中有 {n} 条",
+  'nb.foundInTrash': "回收站中有 {n} 条",
 
   'save.encrypting': '加密中…',
   'save.saved': '已加密并保存',

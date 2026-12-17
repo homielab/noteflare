@@ -7,6 +7,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 ### Added
 
 - A Code block button in the editor wraps the selected lines in a code block, or unwraps them. Pasted code goes into a code block by itself; undo once for the plain text.
+- Search ignores accents and case ("ghi chu" finds "ghi chú", "d" finds "đ") and finds several words in any order.
+- Search matches are highlighted on the cards, and a card shows the matching line when it is further down the note.
+- When a search finds nothing in the current view, it says how many notes match in Notes, Archive or Trash, with a button to go there.
+- SDK: `list({ query })`; the MCP `search_notes` tool matches the same way as the app.
 
 ### Fixed
 

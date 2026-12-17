@@ -81,7 +81,7 @@ try {
 |---|---|
 | `me()` | Account email, and whether the token can write |
 | `unlock(passphrase)` / `unlockWithRecoveryCode(code)` / `lock()` | Derive or forget the key |
-| `list({ archived?, trashed?, label? })` | All notes, decrypted |
+| `list({ archived?, trashed?, label?, query? })` | All notes, decrypted. `query` keeps the notes that contain every word, in any order, ignoring case and accents |
 | `get(id)` | One note |
 | `create(input)` | New note |
 | `update(id, patch \| note => patch)` | Change fields; re-applied to the latest copy if someone else saved first |
@@ -111,7 +111,7 @@ It asks for the passphrase, or reads `NOTEFLARE_PASSPHRASE`. `noteflare help` li
 
 Tools:
 
-- `search_notes`: find notes by text or label; returns titles and snippets.
+- `search_notes`: find notes by text or label (every word, any order; case and accents ignored); returns titles and snippets.
 - `get_note`: read one note in full.
 - `create_note`: create a note.
 - `append_to_note`: add text to the end of a note.

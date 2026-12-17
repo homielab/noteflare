@@ -53,10 +53,11 @@ describe('mcp server', () => {
     ])
   })
 
-  it('search filters by query and passes label and archived', async () => {
+  it('search passes the query, label and archived to the client, which does the matching', async () => {
     const { nf, call } = setup()
+    nf.list.mockResolvedValueOnce([note()])
     const r = await call('search_notes', { query: 'FLIGHTS', label: 'travel', archived: true })
-    expect(nf.list).toHaveBeenCalledWith({ archived: true, label: 'travel' })
+    expect(nf.list).toHaveBeenCalledWith({ archived: true, label: 'travel', query: 'FLIGHTS' })
     const hits = JSON.parse(text(r))
     expect(hits.map((h: any) => h.id)).toEqual(['n1'])
     expect(hits[0].snippet).toContain('flights')

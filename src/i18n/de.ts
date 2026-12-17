@@ -214,6 +214,9 @@ export const de: Record<MessageKey, string> = {
   'nb.layoutList': 'Listenansicht',
   'nb.results': '{n} Notizen gefunden',
   'nb.resultOne': '1 Notiz gefunden',
+  'nb.foundInNotes': "{n} in Notizen",
+  'nb.foundInArchive': "{n} im Archiv",
+  'nb.foundInTrash': "{n} im Papierkorb",
 
   'save.encrypting': 'Verschlüsseln…',
   'save.saved': 'Verschlüsselt und gespeichert',

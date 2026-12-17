@@ -5,6 +5,8 @@ import type { Note, NotePatch } from '@/lib/notes'
 import { toggleTask } from '@/lib/notes'
 import { cipherNoise, VT_CLASS, vtName } from '@/lib/motion'
 import { remeasure, skipWhenOffscreen } from '@/lib/offscreen'
+import { searchTerms } from '@/lib/search'
+import { hiddenMatchTop, markMatches } from '@/lib/searchMarks'
 import { NoteMarkdown } from './NoteMarkdown'
 import { NoteActions, PinButton } from './NoteActions'
 import { ReminderMenu } from './ReminderMenu'
@@ -33,6 +35,8 @@ export interface NoteCardProps {
   /** This card is picked (select mode). */
   selected?: boolean
   onSelect?: (id: string) => void
+  /** Search text: its matches are marked, and a match hidden below the fold is scrolled into view. */
+  highlight?: string
 }
 
 export interface ReorderHandlers {
@@ -51,13 +55,15 @@ const isNoteDrag = (e: DragEvent<HTMLElement>) => Array.from(e.dataTransfer.type
 const reveal =
   'opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
 
-export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focused, onOpen, onChange, onDeleteForever, reorder, dragging, dropTarget, selecting, selected, onSelect }: NoteCardProps) {
+export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focused, onOpen, onChange, onDeleteForever, reorder, dragging, dropTarget, selecting, selected, onSelect, highlight }: NoteCardProps) {
   const { t } = useI18n()
   const activate = () => (selecting ? onSelect?.(note.id) : onOpen(note.id))
   const change = (patch: NotePatch) => onChange(note.id, patch, true)
   const cardRef = useRef<HTMLElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const [clipped, setClipped] = useState(false)
+  /** The body is scrolled down to a search match, so its top is cut off too. */
+  const [jumped, setJumped] = useState(false)
   const revealing = revealIndex !== undefined
   const noise = useMemo(() => (revealing ? cipherNoise(900) : ''), [revealing])
 
@@ -71,6 +77,30 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
     ro.observe(el)
     return () => ro.disconnect()
   }, [note.body])
+
+  // Mark the search matches. The text nodes are not changed, so Markdown and checklists stay as rendered.
+  useEffect(() => {
+    if (!highlight) return
+    const card = cardRef.current!
+    const marked = markMatches(card.querySelectorAll('[data-find]'), searchTerms(highlight))
+    const body = bodyRef.current
+    // Show the matching line when it is below what the card shows.
+    const reveal = () => {
+      if (!body) return
+      const top = hiddenMatchTop(body, marked.ranges)
+      body.scrollTop = top
+      setJumped(top > 0)
+    }
+    reveal()
+    // A card skipped off-screen has no layout to measure: do it when it comes near the screen.
+    card.addEventListener('contentvisibilityautostatechange', reveal)
+    return () => {
+      card.removeEventListener('contentvisibilityautostatechange', reveal)
+      marked.clear()
+      if (body) body.scrollTop = 0
+      setJumped(false)
+    }
+  }, [highlight, note.title, note.body, note.labels])
 
   useEffect(() => skipWhenOffscreen(cardRef.current!), [])
   // New content, new height: measure before the card may be skipped again.
@@ -164,12 +194,18 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
           </div>
         )}
 
-        {note.title && <h3 className="mb-1.5 pr-8 text-[1.0625rem] font-semibold leading-snug">{note.title}</h3>}
+        {note.title && <h3 data-find className="mb-1.5 pr-8 text-[1.0625rem] font-semibold leading-snug">{note.title}</h3>}
 
         {note.body ? (
           <div
             ref={bodyRef}
-            className={cn('max-h-80 overflow-hidden', clipped && '[mask-image:linear-gradient(to_bottom,black_78%,transparent)]')}
+            data-find
+            className={cn(
+              'max-h-80 overflow-hidden',
+              jumped
+                ? '[mask-image:linear-gradient(to_bottom,transparent,black_10%,black_78%,transparent)]'
+                : clipped && '[mask-image:linear-gradient(to_bottom,black_78%,transparent)]',
+            )}
           >
             <NoteMarkdown
               source={note.body}
@@ -187,7 +223,7 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
         )}
 
         {note.labels.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul data-find className="mt-3 flex flex-wrap gap-1.5">
             {note.labels.map((l) => (
               <li key={l} title={l} className="max-w-full truncate rounded-full bg-foreground/[0.07] px-2 py-0.5 text-xs">
                 {l}
