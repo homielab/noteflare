@@ -45,7 +45,7 @@ A simple, private, serverless notes app — end-to-end encrypted, completely fre
 - 🔗 **Share a note by link**: send a read-only copy of one note that opens without signing in. It is encrypted with a key that lives only in the link, so the server can't read it. Links can expire after 1, 7 or 30 days, and you can revoke them any time.
 - 🔒 **Auto-lock**: keys are wiped from memory after an idle time you choose (15 minutes by default, up to 4 hours or never) or with one click.
 - 💻 **Remember this device**: skip the passphrase on your own computer or phone; your notes stay end-to-end encrypted.
-- ✍️ **A Markdown editor that helps**: lists and checklists continue when you press Enter, Tab indents, and one tap turns lines into a checklist.
+- ✍️ **A Markdown editor that helps**: lists and checklists continue when you press Enter, Tab indents, one tap turns lines into a checklist or a code block, and pasted code lands in a code block with its indentation.
 - 🌗 **Light and dark, grid or list, mobile-ready**, keyboard shortcuts (press `?` to see them) and reduced-motion support.
 - 🔄 **Update notices and release notes in the app**, checked by your own Worker, with no tracking.
 - 🌐 **Eight languages out of the box** — English, Español, Français, Deutsch, Português (Brasil), Tiếng Việt, 简体中文, 日本語 — it follows your browser's language the first time, and adding another is one file.

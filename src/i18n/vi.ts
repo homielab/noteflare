@@ -300,6 +300,7 @@ export const vi: Record<MessageKey, string> = {
   'ed.edited': 'Đã sửa {time}',
   'ed.done': 'Xong',
   'ed.checklist': "Danh sách việc cần làm",
+  'ed.codeBlock': "Khối code",
   'ed.attach': "Đính kèm file",
   'att.uploading': "Đang tải lên…",
   'att.added': "Đã đính kèm file",

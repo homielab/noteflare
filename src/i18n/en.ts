@@ -298,6 +298,7 @@ export const en = {
   'ed.edited': 'Edited {time}',
   'ed.done': 'Done',
   'ed.checklist': "Checklist",
+  'ed.codeBlock': "Code block",
   'ed.attach': "Attach a file",
   'att.uploading': "Uploading…",
   'att.added': "File attached",

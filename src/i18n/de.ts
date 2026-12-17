@@ -300,6 +300,7 @@ export const de: Record<MessageKey, string> = {
   'ed.edited': 'Bearbeitet {time}',
   'ed.done': 'Fertig',
   'ed.checklist': 'Aufgabenliste',
+  'ed.codeBlock': "Codeblock",
   'ed.attach': 'Datei anhängen',
   'att.uploading': 'Wird hochgeladen…',
   'att.added': 'Datei angehängt',

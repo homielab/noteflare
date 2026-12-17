@@ -1,8 +1,9 @@
-import { memo, type ComponentProps } from 'react'
+import { Children, memo, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { Markdown, type MarkdownComponents } from '@tanstack/markdown/react'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n'
 import { highlightCode } from '@/lib/highlight'
+import { keepIndent, splitIndent } from '@/lib/indent'
 import { AttachmentFile, AttachmentImage, attachmentIdOf, attachmentSize } from '@/lib/attachments'
 
 interface Props {
@@ -24,9 +25,12 @@ interface Props {
  */
 export const NoteMarkdown = memo(function NoteMarkdown({ source, onToggleTask, className, images = true }: Props) {
   const { t } = useI18n()
+  const shown = useMemo(() => keepIndent(source), [source])
   let taskIndex = 0 // render order matches source order
 
   const components: MarkdownComponents = {
+    p: ({ children, ...props }: ComponentProps<'p'>) => <p {...props}>{withIndent(children)}</p>,
+    li: ({ children, ...props }: ComponentProps<'li'>) => <li {...props}>{withIndent(children)}</li>,
     a: (props: ComponentProps<'a'>) =>
       images && attachmentIdOf(props.href) ? (
         <AttachmentFile id={attachmentIdOf(props.href)!}>{props.children}</AttachmentFile>
@@ -60,8 +64,19 @@ export const NoteMarkdown = memo(function NoteMarkdown({ source, onToggleTask, c
   return (
     <div className={cn('md', className)}>
       <Markdown components={components} highlighter={highlightCode}>
-        {source}
+        {shown}
       </Markdown>
     </div>
   )
 })
+
+/** Shows the indentation of plain lines as typed (see `keepIndent`). */
+function withIndent(children: ReactNode): ReactNode {
+  return Children.toArray(children).flatMap<ReactNode>((child, i) =>
+    typeof child === 'string'
+      ? splitIndent(child).map((part, j) =>
+          typeof part === 'string' ? part : <span key={`indent-${i}-${j}`} className="indent">{part.indent}</span>,
+        )
+      : [child],
+  )
+}

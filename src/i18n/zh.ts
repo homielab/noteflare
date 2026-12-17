@@ -294,6 +294,7 @@ export const zh = {
   'ed.edited': '编辑于 {time}',
   'ed.done': '完成',
   'ed.checklist': '待办清单',
+  'ed.codeBlock': "代码块",
   'ed.attach': '添加附件',
   'att.uploading': '上传中…',
   'att.added': '附件已添加',

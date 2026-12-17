@@ -280,6 +280,7 @@ export const ja = {
   'ed.edited': '{time} に編集',
   'ed.done': '完了',
   'ed.checklist': 'チェックリスト',
+  'ed.codeBlock': "コードブロック",
   'ed.attach': 'ファイルを添付',
   'att.uploading': 'アップロード中…',
   'att.added': 'ファイルを添付しました',

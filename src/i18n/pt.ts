@@ -270,6 +270,7 @@ export const pt: Record<MessageKey, string> = {
   'ed.edited': 'Editada {time}',
   'ed.done': 'Concluído',
   'ed.checklist': "Lista de tarefas",
+  'ed.codeBlock': "Bloco de código",
   'ed.attach': "Anexar um arquivo",
   'att.uploading': "Enviando…",
   'att.added': "Arquivo anexado",

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ListChecks, Paperclip } from 'lucide-react'
+import { ListChecks, Paperclip, SquareCode } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Tooltip } from '@/components/ui/tooltip'
-import { continueList, indentLines, toggleChecklist, type Edit } from '@/lib/editing'
-import { planPaste } from '@/lib/paste'
+import { continueList, inCodeBlock, indentLines, toggleChecklist, toggleCodeBlock, type Edit } from '@/lib/editing'
+import { fencePasted, planPaste } from '@/lib/paste'
 import { isEmptyNote, toggleTask, type Note, type NotePatch } from '@/lib/notes'
 import { contentChanged } from '@/lib/noteModel'
 import { noteDates } from '@/lib/crypto'
@@ -78,7 +78,8 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
     if (mode === 'edit') focusBody()
   }
 
-  const checklist = () => {
+  /** A toolbar button that edits the body; from the preview it switches to editing and works on a new last line. */
+  const toolbarEdit = (edit: (value: string, start: number, end: number) => Edit) => {
     const el = bodyRef.current
     if (preview || !el) {
       setPreview(false)
@@ -87,15 +88,17 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
         if (!t) return
         t.focus()
         t.setSelectionRange(t.value.length, t.value.length)
-        // Start a new checklist item below existing text rather than converting the last line.
+        // Start a new checklist item or code block below existing text rather than converting the last line.
         const v = t.value
         if (v && !v.endsWith('\n')) applyTo(t, { from: v.length, to: v.length, text: '\n', selStart: v.length + 1, selEnd: v.length + 1 })
-        applyTo(t, toggleChecklist(t.value, t.selectionStart, t.selectionEnd))
+        applyTo(t, edit(t.value, t.selectionStart, t.selectionEnd))
       })
       return
     }
-    applyTo(el, toggleChecklist(el.value, el.selectionStart, el.selectionEnd))
+    applyTo(el, edit(el.value, el.selectionStart, el.selectionEnd))
   }
+  const checklist = () => toolbarEdit(toggleChecklist)
+  const codeBlock = () => toolbarEdit(toggleCodeBlock)
 
   const onBodyKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const el = e.currentTarget
@@ -279,9 +282,23 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
               onKeyDown={onBodyKey}
               onPaste={(e) => {
                 const cd = e.clipboardData
-                const plan = planPaste({ files: Array.from(cd.files), types: Array.from(cd.types), text: cd.getData('text/plain'), canAttach })
+                const area = e.currentTarget
+                const plan = planPaste({
+                  files: Array.from(cd.files),
+                  types: Array.from(cd.types),
+                  text: cd.getData('text/plain'),
+                  canAttach,
+                  inCode: inCodeBlock(area.value, area.selectionStart, area.selectionEnd),
+                })
                 if (plan.kind === 'native') return
                 e.preventDefault()
+                if (plan.kind === 'code') {
+                  // Two edits: the paste as it is, then the code block around it, so one undo gives the plain paste back.
+                  const at = area.selectionStart
+                  applyTo(area, { from: at, to: area.selectionEnd, text: plan.text, selStart: at + plan.text.length, selEnd: at + plan.text.length })
+                  applyTo(area, fencePasted(area.value, at, plan.text))
+                  return
+                }
                 if (plan.text) {
                   const el = e.currentTarget
                   const at = el.selectionStart
@@ -350,6 +367,13 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
             <Tooltip label={t('ed.checklist')}>
               <Button variant="ghost" size="icon-sm" aria-label={t('ed.checklist')} aria-keyshortcuts="Control+Shift+L" onClick={checklist}>
                 <ListChecks />
+              </Button>
+            </Tooltip>
+          )}
+          {!draft.trashedAt && (
+            <Tooltip label={t('ed.codeBlock')}>
+              <Button variant="ghost" size="icon-sm" aria-label={t('ed.codeBlock')} onClick={codeBlock}>
+                <SquareCode />
               </Button>
             </Tooltip>
           )}
