@@ -166,7 +166,7 @@ export function sharePage(nonce: string): string {
 </head>
 <body>
 <main>
-  <article><h1 id="title"></h1><p id="status"></p><div id="body"></div></article>
+  <article><h1 id="title" dir="auto"></h1><p id="status"></p><div id="body" dir="auto"></div></article>
   <footer id="foot"></footer>
 </main>
 <script nonce="${nonce}">
@@ -175,6 +175,7 @@ export function sharePage(nonce: string): string {
   const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
   const t = S[lang] || S.en;
   document.documentElement.lang = S[lang] ? lang : 'en';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   const $ = (id) => document.getElementById(id);
   $('foot').textContent = t.foot;
   $('status').textContent = t.loading;

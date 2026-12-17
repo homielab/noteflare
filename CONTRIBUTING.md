@@ -7,7 +7,7 @@ Thanks for helping. NoteFlare is small on purpose, so a good contribution is oft
 - **Report a bug** with the [bug template](https://github.com/homielab/noteflare/issues/new?template=bug_report.yml).
 - **Suggest a feature** with the [feature template](https://github.com/homielab/noteflare/issues/new?template=feature_request.yml). For anything big, please talk it through in an issue before writing code, so nobody's work gets thrown away.
 - **Review the crypto.** Read [SECURITY.md](SECURITY.md) and [`packages/client/src/crypto.ts`](packages/client/src/crypto.ts). Report weaknesses privately.
-- **Translate the UI.** Copy `src/i18n/en.ts` to a new file, translate the values, and register it in `src/i18n/index.tsx` (the `Lang` type, the language list, `dicts` and `dateLocale`).
+- **Translate the UI.** Copy `src/i18n/en.ts` to a new file, translate the values, and register it in `src/i18n/index.tsx` (the `Lang` type, the language list, `dicts` and `dateLocale`; a right-to-left language also goes in `RTL`).
 - **Build a client.** The [API guide](docs/API.md) and the `@noteflare/client` SDK are there for that. Tell us in Discussions and we'll link it.
 - **Say you deployed it** in the pinned Discussions thread. NoteFlare has no telemetry, so this is how we know it works.
 
@@ -61,6 +61,7 @@ A new test file joins `test:critical` in `package.json` only when it guards one 
 - **Keep pull requests focused.** One fix or feature per PR is easier to review and to revert.
 - **Add a test** for logic changes, especially in crypto, sync, merge, import or the API. Tests live in `tests/` and run with Vitest; sync tests use `fake-indexeddb`.
 - **Add every language.** Every new UI string needs a key in `src/i18n/en.ts`, `src/i18n/vi.ts` and `src/i18n/pt.ts`. If you don't speak one of them, put the English text there and say so in the PR; someone will translate it.
+- **Lay out for both directions.** The UI also runs right to left (Arabic). Use Tailwind's logical classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`) instead of `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`; flip arrows and chevrons with `rtl:-scale-x-100`; put `dir="auto"` on text the user wrote. A physical class that is right in both directions gets a comment saying why.
 - **Change the database only through a new migration** in `migrations/`, numbered after the last one. Never edit a migration that has shipped.
 - **Keep the API compatible.** `/api/v1` is public. Add fields rather than renaming or removing them, and update `worker/openapi.ts` and `docs/API.md` with the change.
 - **Update `CHANGELOG.md`** under "Unreleased" for anything a user would notice.

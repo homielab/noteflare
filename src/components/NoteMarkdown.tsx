@@ -62,7 +62,7 @@ export const NoteMarkdown = memo(function NoteMarkdown({ source, onToggleTask, c
   }
 
   return (
-    <div className={cn('md', className)}>
+    <div dir="auto" className={cn('md', className)}>
       <Markdown components={components} highlighter={highlightCode}>
         {shown}
       </Markdown>

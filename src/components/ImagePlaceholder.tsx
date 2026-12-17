@@ -60,6 +60,7 @@ export function ImagePlaceholder({ state, alt, width, height, preview, progress 
         {preview ? (
           <img src={preview} alt="" draggable={false} className="absolute inset-0 size-full scale-110 object-cover blur-sm" />
         ) : (
+          // left-1/2 with -translate-x-1/2 centres it: the same in both directions.
           <Paperclip className="absolute top-1/2 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
         )}
         {alt && (
@@ -78,7 +79,7 @@ export function ImagePlaceholder({ state, alt, width, height, preview, progress 
         {onCancel && (
           <button
             type="button"
-            className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-background/80 hover:bg-background"
+            className="absolute top-1 end-1 grid size-6 place-items-center rounded-full bg-background/80 hover:bg-background"
             aria-label={t('att.cancelUpload')}
             onClick={(e) => {
               e.stopPropagation()

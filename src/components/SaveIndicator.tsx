@@ -123,7 +123,7 @@ export function SaveIndicator({ status, onSignIn, onSync }: Props) {
         <span className="relative grid size-5 place-items-center">
           <LockKeyhole className={cn('size-4', busy && 'breathe text-flare')} />
           {justSaved && (
-            <svg viewBox="0 0 12 12" className="glint absolute -top-1 -right-1.5 size-3 text-flare" aria-hidden>
+            <svg viewBox="0 0 12 12" className="glint absolute -top-1 -end-1.5 size-3 text-flare" aria-hidden>
               <path d="M6 0c.4 2.4 1.6 3.6 6 6-4.4 2.4-5.6 3.6-6 6-.4-2.4-1.6-3.6-6-6 4.4-2.4 5.6-3.6 6-6z" fill="currentColor" />
             </svg>
           )}

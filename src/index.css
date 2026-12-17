@@ -13,6 +13,10 @@
  * carry dark ink (6.7:1) and orange text uses a deeper shade (--link, 4.75:1).
  * Note colors are soft paper tints, each with its own dark variant.
  */
+/* 1 in left-to-right languages, -1 in right-to-left ones: for transforms that move along the reading direction. */
+:root { --dir: 1; }
+[dir='rtl'] { --dir: -1; }
+
 :root {
   --background: #f7f6f4;
   --foreground: #1c1b1a;
@@ -203,7 +207,7 @@
 }
 .md ul,
 .md ol {
-  padding-left: 1.25em;
+  padding-inline-start: 1.25em;
 }
 .md ul { list-style: disc; }
 .md ol { list-style: decimal; }
@@ -211,15 +215,15 @@
 .md li:has(> input[type='checkbox']),
 .md li:has(> p > input[type='checkbox']) {
   list-style: none;
-  margin-left: -1.25em;
+  margin-inline-start: -1.25em;
 }
 .md li:has(> input:checked) {
   color: var(--muted-foreground);
   text-decoration: line-through;
 }
 .md blockquote {
-  border-left: 3px solid color-mix(in oklab, var(--foreground) 22%, transparent);
-  padding-left: 0.75em;
+  border-inline-start: 3px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  padding-inline-start: 0.75em;
   color: var(--muted-foreground);
 }
 .md code {
@@ -318,7 +322,7 @@
 .md td {
   border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
   padding: 0.25em 0.5em;
-  text-align: left;
+  text-align: start;
 }
 .md hr {
   border: 0;

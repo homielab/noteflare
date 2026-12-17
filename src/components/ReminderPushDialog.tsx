@@ -64,7 +64,7 @@ export function ReminderPushDialog({ open, onOpenChange, notes }: { open: boolea
               on ? 'bg-primary' : 'bg-foreground/20',
             )}
           >
-            <span aria-hidden className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-sm transition-transform', on && 'translate-x-5')} />
+            <span aria-hidden className={cn('absolute top-0.5 start-0.5 size-5 rounded-full bg-surface shadow-sm transition-transform', on && 'translate-x-5 rtl:-translate-x-5')} />
           </button>
         </div>
         {error && (

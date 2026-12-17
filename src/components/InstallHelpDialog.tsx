@@ -24,7 +24,7 @@ export function InstallHelpDialog({ open, onOpenChange }: { open: boolean; onOpe
             <li key={i} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-link [&_svg]:size-5">{s.icon}</span>
               <span>
-                <span className="mr-1 font-semibold">{i + 1}.</span>
+                <span className="me-1 font-semibold">{i + 1}.</span>
                 {s.text}
               </span>
             </li>

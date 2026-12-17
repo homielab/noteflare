@@ -388,7 +388,7 @@ function LockedFlow() {
               />
               {t('unlock.remember')}
             </label>
-            <p id={`${rememberId}-hint`} className="pl-7 text-sm text-muted-foreground">
+            <p id={`${rememberId}-hint`} className="ps-7 text-sm text-muted-foreground">
               {t('unlock.rememberHint')}
             </p>
           </div>

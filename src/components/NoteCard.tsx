@@ -11,7 +11,7 @@ import { NoteMarkdown } from './NoteMarkdown'
 import { NoteActions, PinButton } from './NoteActions'
 import { ReminderMenu } from './ReminderMenu'
 import { colorVar } from './noteColors'
-import { useI18n } from '@/i18n'
+import { isRtl, useI18n } from '@/i18n'
 
 export interface NoteCardProps {
   note: Note
@@ -129,10 +129,10 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           activate()
-        } else if (reorder && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) {
+        } else if (reorder && e.altKey && (e.key === 'ArrowUp' || e.key === (isRtl() ? 'ArrowRight' : 'ArrowLeft'))) {
           e.preventDefault()
           reorder.onMove(note.id, -1)
-        } else if (reorder && e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowRight')) {
+        } else if (reorder && e.altKey && (e.key === 'ArrowDown' || e.key === (isRtl() ? 'ArrowLeft' : 'ArrowRight'))) {
           e.preventDefault()
           reorder.onMove(note.id, 1)
         }
@@ -182,19 +182,24 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
           <span
             aria-hidden
             className={cn(
-              'absolute top-2.5 right-2.5 z-10 grid size-6 place-items-center rounded-full border-2 transition-colors',
+              'absolute top-2.5 end-2.5 z-10 grid size-6 place-items-center rounded-full border-2 transition-colors',
               selected ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/30 bg-background/60',
             )}
           >
             {selected && <Check className="size-4" />}
           </span>
         ) : (
-          <div className={cn('absolute top-2 right-2 z-10', note.pinned ? '' : reveal)}>
+          <div className={cn('absolute top-2 end-2 z-10', note.pinned ? '' : reveal)}>
             <PinButton note={note} onChange={change} />
           </div>
         )}
 
-        {note.title && <h3 data-find className="mb-1.5 pr-8 text-[1.0625rem] font-semibold leading-snug">{note.title}</h3>}
+        {note.title && (
+          <h3 data-find className="mb-1.5 pe-8 text-[1.0625rem] font-semibold leading-snug">
+            {/* The text picks its own direction; the padding stays on the side of the pin button. */}
+            <span dir="auto" className="block">{note.title}</span>
+          </h3>
+        )}
 
         {note.body ? (
           <div
@@ -235,7 +240,7 @@ export const NoteCard = memo(function NoteCard({ note, revealIndex, lifted, focu
         {selecting ? (
           <div className="h-2" />
         ) : (
-          <div className={cn('-ml-2 mt-1 flex h-8 items-center gap-0.5', reveal)}>
+          <div className={cn('-ms-2 mt-1 flex h-8 items-center gap-0.5', reveal)}>
             <NoteActions note={note} onChange={change} onDeleteForever={() => onDeleteForever(note.id)} />
           </div>
         )}

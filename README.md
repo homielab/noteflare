@@ -48,7 +48,7 @@ A simple, private, serverless notes app — end-to-end encrypted, completely fre
 - ✍️ **A Markdown editor that helps**: lists and checklists continue when you press Enter, Tab indents, one tap turns lines into a checklist or a code block, and pasted code lands in a code block with its indentation.
 - 🌗 **Light and dark, grid or list, mobile-ready**, keyboard shortcuts (press `?` to see them) and reduced-motion support.
 - 🔄 **Update notices and release notes in the app**, checked by your own Worker, with no tracking.
-- 🌐 **Nine languages out of the box** — English, Español, Français, Deutsch, Português (Brasil), Tiếng Việt, 简体中文, 日本語, العربية — it follows your browser's language the first time, and adding another is one file.
+- 🌐 **Nine languages out of the box** — English, Español, Français, Deutsch, Português (Brasil), Tiếng Việt, 简体中文, 日本語, العربية (right to left) — it follows your browser's language the first time, and adding another is one file.
 - 🔌 **Build your own clients**: personal access tokens, a stable `/api/v1` with an OpenAPI spec, a TypeScript SDK that handles the encryption, and a CLI.
 
 > [!TIP]

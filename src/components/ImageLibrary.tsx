@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Segmented } from '@/components/ui/segmented'
-import { useI18n } from '@/i18n'
+import { isRtl, useI18n } from '@/i18n'
 import {
   AttachmentImage,
   attachmentSize,
@@ -153,7 +153,7 @@ function FileRow({ item, onOpenNote }: { item: LibraryItem; onOpenNote: (id: str
         aria-busy={busy}
         disabled={!dek}
         onClick={handleDownload}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+        className="flex min-w-0 flex-1 items-center gap-3 text-start outline-none rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
       >
         <Paperclip className="size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
@@ -245,7 +245,7 @@ export function ImageLibrary({
                       : 'bg-foreground/[0.06] text-muted-foreground hover:bg-accent hover:text-foreground',
                   )}
                 >
-                  #{l}
+                  <bdi>#{l}</bdi>
                 </button>
               )
             })}
@@ -280,16 +280,16 @@ export function ImageLibrary({
           <DialogContent
             className="max-w-4xl gap-3 p-4"
             onKeyDown={(e) => {
-              if (e.key === 'ArrowLeft') {
+              if (e.key === (isRtl() ? 'ArrowRight' : 'ArrowLeft')) {
                 e.preventDefault()
                 prev()
-              } else if (e.key === 'ArrowRight') {
+              } else if (e.key === (isRtl() ? 'ArrowLeft' : 'ArrowRight')) {
                 e.preventDefault()
                 next()
               }
             }}
           >
-            <DialogTitle className="truncate pr-10 text-base">{current.name || t('lib.image')}</DialogTitle>
+            <DialogTitle className="truncate pe-10 text-base">{current.name || t('lib.image')}</DialogTitle>
             <div className="grid min-h-40 place-items-center [&_img]:h-auto [&_img]:max-h-[70dvh] [&_img]:w-auto [&_img]:max-w-full [&_img]:rounded-md [&_img]:object-contain">
               <AttachmentImage
                 key={current.id}
@@ -301,7 +301,7 @@ export function ImageLibrary({
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" aria-label={t('lib.prev')} disabled={index <= 0} onClick={prev}>
-                <ChevronLeft />
+                <ChevronLeft className="rtl:-scale-x-100" />
               </Button>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {t('lib.position', { n: index + 1, total: shown.length })}
@@ -313,9 +313,9 @@ export function ImageLibrary({
                 disabled={index >= shown.length - 1}
                 onClick={next}
               >
-                <ChevronRight />
+                <ChevronRight className="rtl:-scale-x-100" />
               </Button>
-              <div className="ml-auto">
+              <div className="ms-auto">
                 <OpenNote
                   notes={current.notes}
                   onOpen={(id) => {

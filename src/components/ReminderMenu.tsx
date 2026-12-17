@@ -142,16 +142,16 @@ export function ReminderMenu({ note, onChange, variant }: ReminderMenuProps) {
         {presets.laterToday !== null && (
           <DropdownMenuItem onSelect={() => choose(presets.laterToday!)}>
             <span>{t('rem.laterToday')}</span>
-            <span className="ml-auto text-xs text-muted-foreground">{formatReminder(presets.laterToday)}</span>
+            <span className="ms-auto text-xs text-muted-foreground">{formatReminder(presets.laterToday)}</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => choose(presets.tomorrowMorning)}>
           <span>{t('rem.tomorrow')}</span>
-          <span className="ml-auto text-xs text-muted-foreground">{formatReminder(presets.tomorrowMorning)}</span>
+          <span className="ms-auto text-xs text-muted-foreground">{formatReminder(presets.tomorrowMorning)}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => choose(presets.nextWeek)}>
           <span>{t('rem.nextWeek')}</span>
-          <span className="ml-auto text-xs text-muted-foreground">{formatReminder(presets.nextWeek)}</span>
+          <span className="ms-auto text-xs text-muted-foreground">{formatReminder(presets.nextWeek)}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {!pickingCustom ? (

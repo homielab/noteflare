@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { useVault } from '@/lib/vault'
 import { copyNote, emptyNote, isEmptyNote, useNotes, type Note, type NotePatch } from '@/lib/notes'
 import { prefersReducedMotion, transition, VT_CLASS, vtName } from '@/lib/motion'
-import { LANGS, useI18n } from '@/i18n'
+import { LANGS, useI18n, isRtl } from '@/i18n'
 import { useTheme } from '@/hooks/useTheme'
 import { BACKGROUNDS } from '@/lib/background'
 import { AUTO_LOCK_OPTIONS, readAutoLock, writeAutoLock, type AutoLock } from '@/lib/autoLock'
@@ -485,7 +485,10 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
     const nav = navRef.current
     const active = nav?.querySelector<HTMLElement>('[aria-current="page"]')
     if (!nav || !active) return
-    const left = active.offsetLeft - nav.clientWidth / 2 + active.offsetWidth / 2
+    // Distance of the chip's centre from the row's centre; works in both directions.
+    const chip = active.getBoundingClientRect()
+    const row = nav.getBoundingClientRect()
+    const left = nav.scrollLeft + chip.left + chip.width / 2 - (row.left + row.width / 2)
     nav.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }, [view])
 
@@ -495,7 +498,11 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
     const nav = navRef.current
     if (!nav) return
     const update = () =>
-      setEdges({ start: nav.scrollLeft > 4, end: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4 })
+      {
+      // Right-to-left rows scroll from 0 down to a negative scrollLeft.
+      const scrolled = Math.abs(nav.scrollLeft)
+      setEdges({ start: scrolled > 4, end: scrolled + nav.clientWidth < nav.scrollWidth - 4 })
+    }
     update()
     nav.addEventListener('scroll', update, { passive: true })
     const ro = new ResizeObserver(update)
@@ -530,7 +537,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
 
           <label className="relative mx-auto flex max-w-xl flex-1 items-center">
             <span className="sr-only">{t('nb.searchLabel')}</span>
-            <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-3.5 size-4 text-muted-foreground" />
             <input
               ref={searchRef}
               type="search"
@@ -539,14 +546,14 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && (setQuery(''), e.currentTarget.blur())}
               placeholder={t('nb.searchPlaceholder')}
-              className="h-10 w-full rounded-full bg-muted pr-9 pl-10 text-sm outline-none transition-[background-color,box-shadow] placeholder:text-muted-foreground focus:bg-surface focus:shadow-[0_0_0_1.5px_var(--ring)] [&::-webkit-search-cancel-button]:hidden"
+              className="h-10 w-full rounded-full bg-muted pe-9 ps-10 text-sm outline-none transition-[background-color,box-shadow] placeholder:text-muted-foreground focus:bg-surface focus:shadow-[0_0_0_1.5px_var(--ring)] [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
-              <button type="button" aria-label={t('nb.clearSearch')} className="absolute right-2.5 rounded-full p-1 text-muted-foreground hover:text-foreground" onClick={() => setQuery('')}>
+              <button type="button" aria-label={t('nb.clearSearch')} className="absolute end-2.5 rounded-full p-1 text-muted-foreground hover:text-foreground" onClick={() => setQuery('')}>
                 <X className="size-4" />
               </button>
             ) : (
-              <kbd className="pointer-events-none absolute right-3 rounded border px-1.5 font-mono text-[11px] text-muted-foreground max-sm:hidden">/</kbd>
+              <kbd className="pointer-events-none absolute end-3 rounded border px-1.5 font-mono text-[11px] text-muted-foreground max-sm:hidden">/</kbd>
             )}
           </label>
 
@@ -593,7 +600,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                     {email?.[0]?.toUpperCase()}
                   </span>
                   {updates.updateAvailable && (
-                    <span aria-hidden className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-link ring-2 ring-background animate-in zoom-in-0 duration-300 ease-[var(--ease-spring)]" />
+                    <span aria-hidden className="absolute top-0.5 end-0.5 size-2.5 rounded-full bg-link ring-2 ring-background animate-in zoom-in-0 duration-300 ease-[var(--ease-spring)]" />
                   )}
                 </Button>
               </DropdownMenuTrigger>
@@ -716,13 +723,13 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
                 )}
                 <DropdownMenuItem onSelect={() => setKeysOpen(true)} className="max-md:hidden">
                   <Keyboard /> {t('nb.shortcuts')}
-                  <kbd className="ml-auto font-mono text-xs text-muted-foreground">?</kbd>
+                  <kbd className="ms-auto font-mono text-xs text-muted-foreground">?</kbd>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openAbout('updates')}>
                   <Info /> <span className="whitespace-nowrap">{t('nb.about')}</span>
                   {updates.updateAvailable && (
-                    <span className="ml-auto shrink-0 whitespace-nowrap rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
+                    <span className="ms-auto shrink-0 whitespace-nowrap rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-link">{t('nb.updateReady')}</span>
                   )}
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -750,7 +757,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
             ref={navRef}
             className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
             style={{
-              maskImage: `linear-gradient(to right, ${edges.start ? 'transparent, black 2.5rem' : 'black, black'}, ${edges.end ? 'black calc(100% - 2.5rem), transparent' : 'black, black'})`,
+              maskImage: `linear-gradient(to ${isRtl() ? 'left' : 'right'}, ${edges.start ? 'transparent, black 2.5rem' : 'black, black'}, ${edges.end ? 'black calc(100% - 2.5rem), transparent' : 'black, black'})`,
             }}
           >
           <ul className="flex w-max gap-2">
@@ -759,7 +766,7 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
             </Chip>
             {labels.map((l) => (
               <Chip key={l} active={view.kind === 'label' && view.label === l} onClick={() => go({ kind: 'label', label: l })} title={l}>
-                <span className="block max-w-[14rem] truncate">#{l}</span>
+                <span dir="auto" className="block max-w-[14rem] truncate">#{l}</span>
               </Chip>
             ))}
           </ul>
@@ -882,7 +889,8 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
           aria-keyshortcuts="c"
           style={{ viewTransitionName: isNewDraft ? 'none' : 'composer', viewTransitionClass: VT_CLASS.fab }}
           className={cn(
-            'group fixed right-[calc(1.25rem+env(safe-area-inset-right))] bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 flex h-14 items-center gap-2 rounded-2xl bg-primary pr-5 pl-4 font-medium text-primary-foreground outline-none sm:right-[calc(2rem+env(safe-area-inset-right))] sm:bottom-[calc(2rem+env(safe-area-inset-bottom))]',
+            // The end side: right, or left in a right-to-left language (each with its own safe-area inset).
+            'group fixed end-[calc(1.25rem+env(safe-area-inset-right))] rtl:end-[calc(1.25rem+env(safe-area-inset-left))] bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 flex h-14 items-center gap-2 rounded-2xl bg-primary pe-5 ps-4 font-medium text-primary-foreground outline-none sm:end-[calc(2rem+env(safe-area-inset-right))] sm:rtl:end-[calc(2rem+env(safe-area-inset-left))] sm:bottom-[calc(2rem+env(safe-area-inset-bottom))]',
             'shadow-[0_10px_30px_-10px_color-mix(in_oklab,var(--primary)_80%,transparent)] transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)]',
             'hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-10px_color-mix(in_oklab,var(--flare)_70%,transparent)] active:translate-y-0 active:scale-[0.97]',
             'focus-visible:ring-[3px] focus-visible:ring-ring/50',

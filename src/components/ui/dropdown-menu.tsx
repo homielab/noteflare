@@ -62,7 +62,7 @@ function DropdownMenuSubTrigger({ className, children, ...props }: React.Compone
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
+      <ChevronRight className="ms-auto size-4 rtl:-scale-x-100 shrink-0 text-muted-foreground" />
     </DM.SubTrigger>
   )
 }

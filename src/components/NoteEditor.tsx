@@ -223,6 +223,7 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
 
         <div className="flex items-start gap-2 px-5 pt-4">
           <input
+            dir="auto"
             value={draft.title}
             onChange={(e) => change({ title: e.target.value })}
             onKeyDown={(e) => {
@@ -238,7 +239,7 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
           />
           <PinButton note={draft} onChange={(p) => change(p)} />
           {/* Phones: Done sits at the top, where the thumb and the eye already are. */}
-          <Button variant="ghost" size="sm" className="-mr-2 font-semibold sm:hidden" onClick={() => onClose(draft)}>
+          <Button variant="ghost" size="sm" className="-me-2 font-semibold sm:hidden" onClick={() => onClose(draft)}>
             {t('ed.done')}
           </Button>
         </div>
@@ -278,6 +279,7 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
           ) : (
             <textarea
               key="edit"
+              dir="auto"
               ref={bodyRef}
               onKeyDown={onBodyKey}
               onPaste={(e) => {
@@ -398,7 +400,7 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
             </>
           )}
           <Segmented
-            className="ml-1 shrink-0 max-sm:ml-auto"
+            className="ms-1 shrink-0 max-sm:ms-auto"
             label={t('ed.mode')}
             value={preview ? 'preview' : 'edit'}
             onChange={edit}
@@ -407,7 +409,7 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
               { value: 'preview', label: t('ed.preview') },
             ]}
           />
-          <span className="ml-auto px-2 text-xs text-muted-foreground max-sm:hidden" aria-live="polite">
+          <span className="ms-auto px-2 text-xs text-muted-foreground max-sm:hidden" aria-live="polite">
             {status}
           </span>
           <Button variant="ghost" size="sm" className="max-sm:hidden" onClick={() => onClose(draft)}>

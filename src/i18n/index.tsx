@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { Direction } from 'radix-ui'
 import { en, type MessageKey } from './en'
 import { vi } from './vi'
 import { es } from './es'
@@ -60,7 +61,23 @@ function readLang(): Lang {
   return 'en'
 }
 
+/** Languages written right to left. */
+const RTL: ReadonlySet<Lang> = new Set(['ar'])
+export const dirOf = (lang: Lang): 'ltr' | 'rtl' => (RTL.has(lang) ? 'rtl' : 'ltr')
+
+/** Tell the page its language and direction (`<html lang dir>`); the layout and `rtl:` styles follow. */
+function applyLang(lang: Lang) {
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = lang
+  document.documentElement.dir = dirOf(lang)
+}
+
 let current: Lang = readLang()
+// Before the first render, so nothing is ever painted in the wrong direction.
+applyLang(current)
+
+/** True when the current language is written right to left. */
+export const isRtl = () => dirOf(current) === 'rtl'
 
 /**
  * Translate a key. Usable outside React too (toasts from the note store),
@@ -97,12 +114,9 @@ const I18nContext = createContext<I18nState>({ lang: current, setLang: () => {},
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(current)
 
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
-
   const setLang = useCallback((l: Lang) => {
     current = l
+    applyLang(l)
     try {
       localStorage.setItem('lang', l)
     } catch {
@@ -114,7 +128,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // A new `t` per language so memoized components re-render too.
   const tr = useCallback<typeof t>((key, vars) => t(key, vars), [lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <I18nContext.Provider value={{ lang, setLang, t: tr }}>{children}</I18nContext.Provider>
+  // Radix menus and dialogs take their direction from here, not from the page.
+  return (
+    <Direction.Provider dir={dirOf(lang)}>
+      <I18nContext.Provider value={{ lang, setLang, t: tr }}>{children}</I18nContext.Provider>
+    </Direction.Provider>
+  )
 }
 
 export const useI18n = () => useContext(I18nContext)
