@@ -6,7 +6,7 @@
  */
 import type { EncryptedNote, VaultRecord } from '../../shared/types'
 import { decryptNote, noteDates } from './crypto'
-import type { ParsedNote } from './importMarkdown'
+import type { ParsedNote } from './importFiles'
 import type { Note } from './noteModel'
 import type { ZipEntry } from './zip'
 

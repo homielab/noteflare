@@ -3,12 +3,21 @@ import { FolderDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { useI18n } from '@/i18n'
 import type { ImportResult } from '@/lib/notes'
-import { expandZips, filesFromDrop, filesFromInput, isEnexPath, isImportMediaPath, isKeepPath, MAX_EXPORT_BYTES, MAX_IMPORT_CHARS, parseMarkdown, type ParsedNote, type SourceFile } from '@/lib/importMarkdown'
-import { attachImportImages, findMedia, type ImageSkips } from '@/lib/importImages'
-import { parseKeepNote } from '@/lib/importKeep'
-import { parseEnex } from '@/lib/importEvernote'
-import { parseSimplenote } from '@/lib/importSimplenote'
-import { parseStandardNotes } from '@/lib/importStandardNotes'
+import { filesFromDrop, filesFromInput, isEnexPath, isImportMediaPath, isKeepPath, MAX_EXPORT_BYTES, MAX_IMPORT_CHARS, type ParsedNote, type SourceFile } from '@/lib/importFiles'
+import type { ImageSkips } from '@/lib/importImages'
+
+/** The parsers and the zip reader, fetched when an import starts (the service worker has them offline). */
+const loadParsers = async () => {
+  const [markdown, images, keep, evernote, simplenote, standardNotes] = await Promise.all([
+    import('@/lib/importMarkdown'),
+    import('@/lib/importImages'),
+    import('@/lib/importKeep'),
+    import('@/lib/importEvernote'),
+    import('@/lib/importSimplenote'),
+    import('@/lib/importStandardNotes'),
+  ])
+  return { ...markdown, ...images, ...keep, ...evernote, ...simplenote, ...standardNotes }
+}
 
 export interface ImportHandle {
   pickFolder(): void
@@ -60,7 +69,9 @@ export const ImportDropzone = forwardRef<ImportHandle, Props>(function ImportDro
     busy.current = true
     const id = toast.loading(t('imp.reading'))
     try {
-      const files = await expandZips(await collect())
+      const [sources, { expandZips, parseMarkdown, parseEnex, parseSimplenote, parseStandardNotes, parseKeepNote, attachImportImages, findMedia }] =
+        await Promise.all([collect(), loadParsers()])
+      const files = await expandZips(sources)
       const parsed: ParsedNote[] = []
       const media = new Map<string, File>()
       let tooLarge = 0

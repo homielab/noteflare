@@ -1,5 +1,5 @@
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES } from '../../shared/types'
-import type { ParsedNote } from './importMarkdown'
+import type { ParsedNote } from './importFiles'
 
 export interface ImageSkips {
   off: number

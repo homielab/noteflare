@@ -390,6 +390,31 @@ describe('offline-first sync', () => {
   })
 })
 
+describe('opening a notebook from the device cache', () => {
+  it('shows the same notes in the same order as the cache holds them, without the ones queued for deletion', async () => {
+    const a = newEngine()
+    await a.start()
+    const notes = Array.from({ length: 40 }, (_, i) => ({ ...emptyNote(), title: `Note ${i}`, position: i }))
+    for (const note of notes) a.upsert(note, { immediate: true })
+    await settle(a)
+    server.mode = 'offline'
+    await a.destroy(notes[7].id)
+    a.update(notes[3].id, { title: 'Edited offline' }, { immediate: true })
+    await settle(a)
+    a.stop()
+
+    const cached = (await store.allNotes()).map((row) => row.id).filter((id) => id !== notes[7].id)
+    const b = newEngine()
+    await b.start()
+    const opened = b.getSnapshot().notes
+    expect([...opened.keys()]).toEqual(cached)
+    expect(opened.size).toBe(39)
+    expect(opened.get(notes[3].id)!.title).toBe('Edited offline')
+    for (const note of notes) if (note.id !== notes[7].id && note.id !== notes[3].id) expect(opened.get(note.id)!.title).toBe(note.title)
+    b.stop()
+  })
+})
+
 describe('original dates of imported notes', () => {
   it('keeps them encrypted, syncs them to another device and drops the edit date on the first edit', async () => {
     const a = newEngine()

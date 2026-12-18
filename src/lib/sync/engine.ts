@@ -22,7 +22,7 @@ import {
 } from '../../../shared/types'
 import { ApiError } from '../api'
 import { decryptNote, encryptNote } from '../crypto'
-import { freshNotes, type ParsedNote } from '../importMarkdown'
+import { freshNotes, type ParsedNote } from '../importFiles'
 import { contentChanged, emptyNote, localRow, sameContent, toPayload, type Note, type NotePatch } from '../noteModel'
 import type { LocalStore, OutboxEntry } from './localStore'
 import { mergeNotes, type MergeSide } from './merge'

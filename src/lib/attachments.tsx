@@ -27,7 +27,7 @@ import { api, ApiError } from './api'
 import { blobCache, type BlobCache, type BlobKind } from './blobCache'
 import { decryptBlob, encryptBlob } from './crypto'
 import { downloadFile } from './exportNotes'
-import { imageAlt } from './importMarkdown'
+import { imageAlt } from './importFiles'
 import { useI18n } from '../i18n'
 import { ImagePlaceholder, type ImageFailure } from '../components/ImagePlaceholder'
 

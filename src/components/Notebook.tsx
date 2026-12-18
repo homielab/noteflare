@@ -27,6 +27,7 @@ import { PasskeysDialog } from './PasskeysDialog'
 import { ReminderPushDialog } from './ReminderPushDialog'
 import { IntegrationsDialog } from './IntegrationsDialog'
 import { BackupDialog } from './BackupDialog'
+import { firstCards, useMountCount } from '@/lib/progressive'
 import { AttachmentsContext, clearAttachments, deleteAttachments, unusedAttachments, uploadAttachment } from '@/lib/attachments'
 import { SaveIndicator, useSyncLabel } from './SaveIndicator'
 import { AboutDialog, type AboutTab } from './AboutDialog'
@@ -185,6 +186,8 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
   const pinned = view.kind === 'trash' || view.kind === 'reminders' ? [] : visible.filter((n) => n.pinned)
   const others = view.kind === 'trash' || view.kind === 'reminders' ? visible : visible.filter((n) => !n.pinned)
   const ordered = [...pinned, ...others]
+  // Several hundred cards are mounted in steps after unlocking, so the first ones can be used at once.
+  const shown = firstCards(pinned, others, useMountCount(ordered.length, !store.loading))
   sectionsRef.current = { pinned, others }
   byIdRef.current = store.byId
   const selecting = selected !== null && view.kind !== 'trash'
@@ -844,14 +847,14 @@ export function Notebook({ dek }: { dek: CryptoKey }) {
           <>
             {pinned.length > 0 && (
               <Section label={t('nb.pinned')} layout={layout}>
-                {pinned.map((n, i) => (
+                {shown.pinned.map((n, i) => (
                   <NoteCard key={n.id} {...cardProps(n, i, board, cardHandlers)} />
                 ))}
               </Section>
             )}
-            {others.length > 0 && (
+            {shown.others.length > 0 && (
               <Section label={pinned.length ? t('nb.others') : undefined} layout={layout}>
-                {others.map((n, i) => (
+                {shown.others.map((n, i) => (
                   <NoteCard key={n.id} {...cardProps(n, pinned.length + i, board, cardHandlers)} />
                 ))}
               </Section>

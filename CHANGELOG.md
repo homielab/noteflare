@@ -14,6 +14,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 - Arabic (العربية), with the whole app laid out right to left. NoteFlare picks it for Arabic browsers, or choose it in the account menu. Thanks to @A-AL-ANAZI for the translation.
 - Notes written in a right-to-left language read correctly in any interface language, and the other way round.
 
+### Changed
+
+- NoteFlare opens faster, and a notebook with hundreds of notes no longer freezes when you unlock it: the first notes show at once and the rest follow.
+
 ### Fixed
 
 - When the server can't be reached, the sync status now says so, shows how many changes are waiting and offers Retry, instead of "Encrypting…" forever.

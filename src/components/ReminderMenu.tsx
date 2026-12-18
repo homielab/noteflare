@@ -14,14 +14,16 @@ import type { Note, NotePatch } from '@/lib/notes'
 import { askNotifyPermission, isOverdue, reminderPresets } from '@/lib/reminders'
 import { cn } from '@/lib/utils'
 
+/** One formatter per locale: every card asks for a few dates on each render, and building a formatter is slow. */
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
 export function formatReminder(ms: number, locale = dateLocale()): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(ms))
+  let format = formatters.get(locale)
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+    formatters.set(locale, format)
+  }
+  return format.format(new Date(ms))
 }
 
 function toDatetimeLocal(d: Date): string {

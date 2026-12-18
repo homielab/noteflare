@@ -5,7 +5,7 @@
  * and image storage is on; audio is skipped.
  */
 import type { NoteColor } from './crypto'
-import { validDate, type ImportImage, type ParsedNote } from './importMarkdown'
+import { validDate, type ImportImage, type ParsedNote } from './importFiles'
 
 const MAX_LABEL = 40
 

@@ -9,6 +9,7 @@ const SIZED = 'data-sized'
 
 const pending = new Set<Element>()
 let scheduled = false
+let waiting: (() => void)[] = []
 
 /** Lay the card out in full for a frame, then let it be skipped again. */
 export function remeasure(el: Element) {
@@ -22,8 +23,26 @@ export function remeasure(el: Element) {
       scheduled = false
       for (const card of pending) card.setAttribute(SIZED, '')
       pending.clear()
+      const done = waiting
+      waiting = []
+      for (const resolve of done) resolve()
     }),
   )
+}
+
+/**
+ * Resolves once the cards mounted so far have been measured and may be skipped. It waits a frame
+ * first, because a new card only asks to be measured when the browser first lays it out.
+ */
+export function whenMeasured(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        if (scheduled) waiting.push(resolve)
+        else resolve()
+      }, 0),
+    )
+  })
 }
 
 const widths = new WeakMap<Element, number>()
