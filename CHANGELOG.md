@@ -4,6 +4,8 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-19
+
 ### Added
 
 - A Code block button in the editor wraps the selected lines in a code block, or unwraps them. Pasted code goes into a code block by itself; undo once for the plain text.
@@ -245,7 +247,8 @@ First public release.
 - One-click Deploy to Cloudflare button; D1 is created automatically.
 - Runs on the Workers and D1 free tiers.
 
-[Unreleased]: https://github.com/homielab/noteflare/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/homielab/noteflare/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/homielab/noteflare/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/homielab/noteflare/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/homielab/noteflare/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/homielab/noteflare/compare/v0.13.0...v0.14.0
