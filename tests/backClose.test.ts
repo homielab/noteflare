@@ -163,6 +163,20 @@ describe('openBackEntry', () => {
     expect(onBack).not.toHaveBeenCalled()
   })
 
+  // The browser asked "leave this page?" and the answer was no.
+  it('works again when an overlay opens after the redirect was called off', () => {
+    const first = openOverlay()
+    abandonBackEntry()
+    first.release()
+
+    const { onBack } = openOverlay()
+    expect(entries).toHaveLength(2)
+    pressBack()
+    settle()
+    expect(onBack).toHaveBeenCalledOnce()
+    expect(index).toBe(0)
+  })
+
   it('reuses an entry that survived a reload', () => {
     pushState({ noteflareOverlay: true })
     openBackEntry(vi.fn())

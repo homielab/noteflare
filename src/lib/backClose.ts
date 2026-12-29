@@ -40,6 +40,8 @@ export function openBackEntry(onBack: () => void) {
     listening = true
   }
   close = onBack
+  // An overlay opening means the page stayed: the redirect was called off.
+  pageLeaving = false
   // An entry that survived a reload is reused rather than stacked on.
   if (!leaving && !onEntry()) push()
   return () => {
