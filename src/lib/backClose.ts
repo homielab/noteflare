@@ -16,7 +16,15 @@ const onEntry = () => !!(history.state as Record<string, unknown> | null)?.[MARK
 const push = () => history.pushState({ [MARK]: true }, '')
 
 function onPopState() {
-  if (!leaving) return close?.()
+  if (!leaving) {
+    if (close) return close()
+    // Forward landed on the entry of an overlay that is gone: step back off it.
+    if (onEntry()) {
+      leaving = true
+      history.back()
+    }
+    return
+  }
   leaving = false
   // Opened again before the old entry was gone: it needs a new one.
   if (close) push()

@@ -1,30 +1,48 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// No DOM in this suite: a small history stack stands in for the browser's.
+// No DOM in this suite: a small history list stands in for the browser's.
 // As in a browser, back() only takes effect later, when popstate is delivered.
 let entries: unknown[]
-let onPop: () => void
+let index: number
+let onPop: (() => void) | undefined
 let queued: number
 
-const pressBack = () => {
-  entries.pop()
-  onPop()
+const go = (delta: number) => {
+  if (entries[index + delta] === undefined) return
+  index += delta
+  onPop?.()
 }
+const pressBack = () => go(-1)
+const pressForward = () => go(1)
 /** Delivers the history.back() calls the code under test made. */
 const settle = () => {
   for (; queued > 0; queued--) pressBack()
 }
+/** pushState drops whatever was ahead, as in a browser. */
+const pushState = (state: unknown) => {
+  entries.splice(++index, Infinity, state)
+}
 
 let openBackEntry: typeof import('../src/lib/backClose').openBackEntry
 
+/** An overlay that closes itself on Back, the way the note editor does. */
+const openOverlay = () => {
+  let release = () => {}
+  const onBack = vi.fn(() => release())
+  release = openBackEntry(onBack)
+  return { onBack, release }
+}
+
 beforeEach(async () => {
   entries = [null]
+  index = 0
   queued = 0
+  onPop = undefined
   vi.stubGlobal('history', {
     get state() {
-      return entries.at(-1)
+      return entries[index]
     },
-    pushState: (state: unknown) => entries.push(state),
+    pushState,
     back: () => queued++,
   })
   vi.stubGlobal('window', { addEventListener: (_: string, fn: () => void) => (onPop = fn) })
@@ -35,24 +53,81 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('openBackEntry', () => {
-  it('closes the overlay on Back and leaves the history as it was', () => {
-    let release = () => {}
-    const onBack = vi.fn(() => release())
-    release = openBackEntry(onBack)
-    expect(entries).toHaveLength(2)
+  it('closes the overlay on Back and returns to where it was opened', () => {
+    const { onBack } = openOverlay()
+    expect(index).toBe(1)
 
     pressBack()
     settle()
     expect(onBack).toHaveBeenCalledOnce()
-    expect(entries).toEqual([null])
+    expect(index).toBe(0)
   })
 
   it('removes its entry when the overlay is closed another way', () => {
-    const onBack = vi.fn()
-    openBackEntry(onBack)()
+    const { onBack, release } = openOverlay()
+    release()
     settle()
-    expect(entries).toEqual([null])
+    expect(index).toBe(0)
     expect(onBack).not.toHaveBeenCalled()
+  })
+
+  it('steps back off the entry when Forward follows Back', () => {
+    const { onBack } = openOverlay()
+    pressBack()
+
+    pressForward()
+    settle()
+    expect(index).toBe(0)
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  it('steps back off the entry when Forward follows another way of closing', () => {
+    const { onBack, release } = openOverlay()
+    release()
+    settle()
+
+    for (let i = 0; i < 3; i++) {
+      pressForward()
+      settle()
+      expect(index).toBe(0)
+    }
+    expect(onBack).not.toHaveBeenCalled()
+  })
+
+  it('closes normally when opened after a Forward', () => {
+    openOverlay().release()
+    settle()
+    pressForward()
+    settle()
+
+    const { onBack } = openOverlay()
+    expect(index).toBe(1)
+    pressBack()
+    settle()
+    expect(onBack).toHaveBeenCalledOnce()
+    expect(index).toBe(0)
+  })
+
+  it('stays open when opened while stepping back off a stale entry', () => {
+    openOverlay().release()
+    settle()
+    pressForward() // the step back is now in flight
+
+    const { onBack } = openOverlay()
+    settle()
+    expect(onBack).not.toHaveBeenCalled()
+    expect(index).toBe(1)
+    pressBack()
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  it('does not pile up entries over many openings', () => {
+    for (let i = 0; i < 20; i++) {
+      openOverlay().release()
+      settle()
+    }
+    expect(index).toBe(0)
+    expect(entries).toHaveLength(2)
   })
 
   it('stays open when reopened before the old entry is gone', () => {
@@ -61,15 +136,16 @@ describe('openBackEntry', () => {
     openBackEntry(onBack)
     settle()
     expect(onBack).not.toHaveBeenCalled()
-    expect(entries).toHaveLength(2)
+    expect(index).toBe(1)
 
     pressBack()
     expect(onBack).toHaveBeenCalledOnce()
   })
 
   it('reuses an entry that survived a reload', () => {
-    entries.push({ noteflareOverlay: true })
+    pushState({ noteflareOverlay: true })
     openBackEntry(vi.fn())
     expect(entries).toHaveLength(2)
+    expect(index).toBe(1)
   })
 })
