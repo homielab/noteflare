@@ -11,11 +11,14 @@ let close: (() => void) | null = null
 /** Our own history.back() is in flight; its popstate must not close anything. */
 let leaving = false
 let listening = false
+/** The page is navigating away; a history.back() now would cancel that. */
+let pageLeaving = false
 
 const onEntry = () => !!(history.state as Record<string, unknown> | null)?.[MARK]
 const push = () => history.pushState({ [MARK]: true }, '')
 
 function onPopState() {
+  if (pageLeaving) return
   if (!leaving) {
     if (close) return close()
     // Forward landed on the entry of an overlay that is gone: step back off it.
@@ -42,8 +45,13 @@ export function openBackEntry(onBack: () => void) {
   return () => {
     close = null
     // After Back the entry is already gone.
-    if (leaving || !onEntry()) return
+    if (pageLeaving || leaving || !onEntry()) return
     leaving = true
     history.back()
   }
+}
+
+/** Call before redirecting away: an overlay that closes on the way out leaves the history alone. */
+export function abandonBackEntry() {
+  pageLeaving = true
 }

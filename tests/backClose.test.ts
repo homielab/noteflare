@@ -24,6 +24,7 @@ const pushState = (state: unknown) => {
 }
 
 let openBackEntry: typeof import('../src/lib/backClose').openBackEntry
+let abandonBackEntry: typeof import('../src/lib/backClose').abandonBackEntry
 
 /** An overlay that closes itself on Back, the way the note editor does. */
 const openOverlay = () => {
@@ -47,7 +48,7 @@ beforeEach(async () => {
   })
   vi.stubGlobal('window', { addEventListener: (_: string, fn: () => void) => (onPop = fn) })
   vi.resetModules()
-  ;({ openBackEntry } = await import('../src/lib/backClose'))
+  ;({ openBackEntry, abandonBackEntry } = await import('../src/lib/backClose'))
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -140,6 +141,26 @@ describe('openBackEntry', () => {
 
     pressBack()
     expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  // Sign-out redirects and removes the note in one go; a back() would cancel the redirect.
+  it('leaves the history alone when the overlay closes because the page is leaving', () => {
+    const { onBack, release } = openOverlay()
+    abandonBackEntry()
+    release()
+    expect(queued).toBe(0)
+    expect(index).toBe(1)
+    expect(onBack).not.toHaveBeenCalled()
+  })
+
+  it('ignores Back and Forward once the page is leaving', () => {
+    const { onBack, release } = openOverlay()
+    abandonBackEntry()
+    release()
+    pressBack()
+    pressForward()
+    expect(queued).toBe(0)
+    expect(onBack).not.toHaveBeenCalled()
   })
 
   it('reuses an entry that survived a reload', () => {

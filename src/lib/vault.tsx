@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { disablePush } from './push'
 import type { PasskeyRecord, VaultRecord } from '../../shared/types'
 import { api, ApiError } from './api'
+import { abandonBackEntry } from './backClose'
 import { localStore } from './sync/localStore'
 import { blobCache } from './blobCache'
 import { keepOfflineCopy } from './pwa'
@@ -309,6 +310,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     if (typeof BroadcastChannel === 'undefined') return
     const channel = new BroadcastChannel(SIGN_OUT_CHANNEL)
     channel.onmessage = () => {
+      abandonBackEntry() // dropping the key closes an open note
       setDek(null)
       pendingDek.current = null
       record.current = null
@@ -318,6 +320,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
+    abandonBackEntry()
     setDek(null)
     pendingDek.current = null
     record.current = null
