@@ -4,6 +4,10 @@ All notable changes to NoteFlare are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- In the installed app, the Android Back button or gesture closes the open note and returns to your notes instead of leaving NoteFlare.
+
 ## [0.17.0] - 2026-12-19
 
 ### Added

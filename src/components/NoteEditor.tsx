@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Tooltip } from '@/components/ui/tooltip'
+import { openBackEntry } from '@/lib/backClose'
 import { continueList, inCodeBlock, indentLines, toggleChecklist, toggleCodeBlock, type Edit } from '@/lib/editing'
 import { fencePasted, planPaste } from '@/lib/paste'
 import { isEmptyNote, toggleTask, type Note, type NotePatch } from '@/lib/notes'
@@ -64,6 +65,16 @@ export function NoteEditor({ note, transitionName, allLabels, saveState, onSave,
   // The newest draft, for work that finishes after an await (uploads).
   const draftRef = useRef<Note | null>(note)
   draftRef.current = draft
+
+  // Android's Back button closes the note instead of leaving the installed app.
+  const closeRef = useRef(() => {})
+  closeRef.current = () => {
+    if (draftRef.current) onClose(draftRef.current)
+  }
+  const isOpen = !!note
+  useEffect(() => {
+    if (isOpen) return openBackEntry(() => closeRef.current())
+  }, [isOpen])
 
   const focusBody = (atEnd = true) =>
     requestAnimationFrame(() => {
