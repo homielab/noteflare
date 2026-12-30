@@ -59,7 +59,7 @@ CI runs the type-check, both builds and `bun run test:critical`: only the tests 
 A new test file joins `test:critical` in `package.json` only when it guards one of these.
 
 - **Keep pull requests focused.** One fix or feature per PR is easier to review and to revert.
-- **Add a test** for logic changes, especially in crypto, sync, merge, import or the API. Tests live in `tests/` and run with Vitest; sync tests use `fake-indexeddb`.
+- **Add a test** for logic changes, especially in crypto, sync, merge, import or the API. Tests live in `tests/` and run with `bun test` (it understands `import … from 'vitest'`); sync tests use `fake-indexeddb`.
 - **Add every language.** Every new UI string needs a key in `src/i18n/en.ts`, `src/i18n/vi.ts` and `src/i18n/pt.ts`. If you don't speak one of them, put the English text there and say so in the PR; someone will translate it.
 - **Lay out for both directions.** The UI also runs right to left (Arabic). Use Tailwind's logical classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`) instead of `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`; flip arrows and chevrons with `rtl:-scale-x-100`; put `dir="auto"` on text the user wrote. A physical class that is right in both directions gets a comment saying why.
 - **Change the database only through a new migration** in `migrations/`, numbered after the last one. Never edit a migration that has shipped.

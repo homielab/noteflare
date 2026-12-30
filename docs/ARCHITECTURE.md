@@ -52,7 +52,7 @@ flowchart LR
 | `src/sw/sw.js` | Service worker; the Vite plugin in `vite.config.ts` fills in its precache list |
 | `src/components/` | UI, built on shadcn/ui and Tailwind |
 | `src/i18n/` | English (source of truth) and the other languages' messages; `index.tsx` registers them and sets `<html lang dir>` (right to left for Arabic) |
-| `tests/` | Vitest suites for crypto, auth, sync, merge, import and tokens |
+| `tests/` | `bun test` suites for crypto, auth, sync, merge, import and tokens |
 
 ## Data model
 
