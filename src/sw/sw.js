@@ -14,6 +14,7 @@
  * The version and precache list are filled in at build time (see vite.config.ts).
  */
 const VERSION = '__VERSION__'
+// eslint-disable-next-line no-undef -- the build fills it in
 const PRECACHE = __PRECACHE__
 const CACHE = `noteflare-${VERSION}`
 const SHELL = '/'
