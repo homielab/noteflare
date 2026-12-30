@@ -5,8 +5,8 @@
     "": {
       "name": "noteflare",
       "dependencies": {
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
-        "@fontsource/be-vietnam-pro": "^5.3.1",
+        "@fontsource-variable/jetbrains-mono": "^6.0.1",
+        "@fontsource/be-vietnam-pro": "^6.0.1",
         "@tanstack/highlight": "^1.2.13",
         "@tanstack/markdown": "^1.2.4",
         "class-variance-authority": "^0.7.1",
@@ -121,9 +121,9 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
 
-    "@fontsource/be-vietnam-pro": ["@fontsource/be-vietnam-pro@5.3.1", "", {}, "sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw=="],
+    "@fontsource/be-vietnam-pro": ["@fontsource/be-vietnam-pro@6.0.1", "", {}, "sha512-zczhIthSqXH4LzhvlMn4V+VqVTTfGJlkiaJlGZWFzyPTV7RI43gHRzK6gPiI6Vvie93Veh6d6fx5bewI+gQ3Vg=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
